@@ -17,146 +17,123 @@ export function generateStaticParams(): Params[] {
   return allOgCards().map((card) => ({ slug: ogSlug(card) }));
 }
 
-// Satori reads TTF/OTF/WOFF (not WOFF2). Static latin instances of the site's
-// two families, vendored with their OFL licences in assets/fonts/.
-const FONT_DIR = join(process.cwd(), "assets", "fonts");
-const fonts = Promise.all([
-  readFile(join(FONT_DIR, "sora-latin-400-normal.woff")),
-  readFile(join(FONT_DIR, "sora-latin-600-normal.woff")),
-  readFile(join(FONT_DIR, "ibm-plex-mono-latin-500-normal.woff")),
-]).then(([sora400, sora600, mono500]) => [
-  { name: "Sora", data: sora400, weight: 400 as const, style: "normal" as const },
-  { name: "Sora", data: sora600, weight: 600 as const, style: "normal" as const },
-  { name: "Plex Mono", data: mono500, weight: 500 as const, style: "normal" as const },
-]);
+// Satori reads TTF/OTF/WOFF (not WOFF2) and JPEG/PNG (not WebP/AVIF). Fonts are
+// static latin instances of the site's families, vendored with their licences.
+const ASSETS = join(process.cwd(), "assets");
+const asset = (path: string) => readFile(join(ASSETS, path));
 
-// The site's dark palette (globals.css + @carneirofc/ui).
+const fonts = Promise.all([
+  asset("fonts/grenze-gotisch-latin-500-normal.woff"),
+  asset("fonts/zen-kaku-gothic-new-latin-400-normal.woff"),
+  asset("fonts/zen-kaku-gothic-new-latin-700-normal.woff"),
+]).then(([grenze, zen400, zen700]) => [
+  { name: "Grenze", data: grenze, weight: 500 as const, style: "normal" as const },
+  { name: "Zen", data: zen400, weight: 400 as const, style: "normal" as const },
+  { name: "Zen", data: zen700, weight: 700 as const, style: "normal" as const },
+]);
+const art = asset("og/stormkeep.jpg").then(
+  (file) => `data:image/jpeg;base64,${file.toString("base64")}`,
+);
+
+// The night edition's palette (globals.css), resolved for Satori.
 const C = {
-  base: "#0a0c13",
-  line: "#393f5e",
-  text: "#e8ecff",
-  title: "#fbfdff",
-  muted: "#a0a8ce",
+  page: "#0a0c13",
+  face: "#04060d",
+  text: "#eef1ff",
+  muted: "#a9b2d8",
   cyan: "#24d7ff",
+  lavender: "#b09aff",
   pink: "#ff59dd",
-  // The eyebrow's cyan/pink mix (page-header.tsx), resolved for Satori.
-  eyebrow: "#879ef0",
-  mark: "#b09aff",
 };
+const FRAME = `linear-gradient(100deg, ${C.cyan}, ${C.lavender} 50%, ${C.pink})`;
 
 const clamp = (text: string, max: number) =>
   text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 
-function Card({ card }: { card: OgCard }) {
+const layer = { position: "absolute", top: 0, left: 0, width: 1200, height: 630 } as const;
+
+function Card({ card, artSrc }: { card: OgCard; artSrc: string }) {
   const about = getAbout(card.locale);
   const tagline = getDictionary(card.locale).site.tagline;
-  const long = card.title.length > 40;
+  // Same rule as the site: blackletter for short titles only.
+  const short = card.title.length <= 30;
 
   return (
-    <div
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        padding: "72px 80px 60px",
-        backgroundColor: C.base,
-        backgroundImage: `radial-gradient(circle at 92% 8%, ${C.cyan}33, transparent 45%), radial-gradient(circle at 4% 100%, ${C.pink}2b, transparent 42%)`,
-        color: C.text,
-        fontFamily: "Sora",
-      }}
-    >
+    <div style={{ ...layer, display: "flex", backgroundColor: C.page, fontFamily: "Zen" }}>
+      {/* Two panels with a slanted gutter: frame layer, then face layer. */}
       <div
         style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: 8,
-          backgroundImage: `linear-gradient(90deg, ${C.cyan}, ${C.pink})`,
+          ...layer,
+          backgroundImage: FRAME,
+          clipPath: "polygon(30px 30px, 806px 30px, 706px 600px, 30px 600px)",
         }}
       />
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-        <div
-          style={{
-            fontFamily: "Plex Mono",
-            fontSize: 26,
-            letterSpacing: 5,
-            textTransform: "uppercase",
-            color: C.eyebrow,
-          }}
-        >
-          {card.eyebrow}
-        </div>
-        <div
-          style={{
-            fontSize: long ? 60 : 76,
-            fontWeight: 600,
-            lineHeight: 1.1,
-            color: C.title,
-            maxWidth: 1000,
-          }}
-        >
-          {clamp(card.title, 90)}
-        </div>
-        {card.description && (
-          <div style={{ fontSize: 30, lineHeight: 1.45, color: C.muted, maxWidth: 980 }}>
-            {clamp(card.description, long ? 130 : 230)}
-          </div>
-        )}
-        {card.meta && (
-          <div
-            style={{
-              display: "flex",
-              gap: 22,
-              fontFamily: "Plex Mono",
-              fontSize: 24,
-              color: C.cyan,
-            }}
-          >
-            {card.meta.map((item) => (
-              <div key={item}>{item}</div>
-            ))}
-          </div>
-        )}
+      <div
+        style={{
+          ...layer,
+          backgroundColor: C.face,
+          clipPath: "polygon(35px 35px, 800px 35px, 702px 595px, 35px 595px)",
+        }}
+      />
+      <div
+        style={{
+          ...layer,
+          backgroundImage: FRAME,
+          clipPath: "polygon(824px 30px, 1170px 30px, 1170px 600px, 724px 600px)",
+        }}
+      />
+      <div
+        style={{
+          ...layer,
+          display: "flex",
+          clipPath: "polygon(828px 35px, 1165px 35px, 1165px 595px, 730px 595px)",
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- Satori markup, not a page */}
+        <img alt="" src={artSrc} width={560} height={630} style={{ marginLeft: 660 }} />
       </div>
 
       <div
         style={{
+          ...layer,
+          width: 700,
           display: "flex",
-          alignItems: "center",
+          flexDirection: "column",
           justifyContent: "space-between",
-          borderTop: `2px solid ${C.line}`,
-          paddingTop: 30,
+          padding: "68px 20px 64px 74px",
+          color: C.text,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 64,
-              height: 64,
-              borderRadius: 14,
-              border: `2px solid ${C.line}`,
-              fontFamily: "Plex Mono",
-              fontSize: 30,
-              color: C.mark,
+              fontFamily: short ? "Grenze" : "Zen",
+              fontWeight: short ? 500 : 700,
+              fontSize: short ? 84 : 48,
+              lineHeight: short ? 0.95 : 1.15,
             }}
           >
-            cc
+            {clamp(card.title, 90)}
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <div style={{ fontSize: 26, fontWeight: 600, color: C.title }}>{about.name}</div>
-            <div style={{ fontFamily: "Plex Mono", fontSize: 20, color: C.muted }}>{tagline}</div>
-          </div>
+          {card.description && (
+            <div style={{ fontSize: 26, lineHeight: 1.45, color: C.muted, maxWidth: 570 }}>
+              {clamp(card.description, short ? 180 : 120)}
+            </div>
+          )}
+          {card.meta && (
+            <div
+              style={{ display: "flex", flexWrap: "wrap", gap: 20, fontSize: 22, color: C.cyan }}
+            >
+              {card.meta.map((item) => (
+                <div key={item}>{item}</div>
+              ))}
+            </div>
+          )}
         </div>
-        <div style={{ fontFamily: "Plex Mono", fontSize: 20, color: C.muted }}>
-          {ogCardUrl(card)}
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 22 }}>
+          <div style={{ fontWeight: 700, fontSize: 26 }}>{about.name}</div>
+          <div style={{ color: C.muted }}>{tagline}</div>
+          <div style={{ color: C.lavender }}>{clamp(ogCardUrl(card), 48)}</div>
         </div>
       </div>
     </div>
@@ -167,5 +144,8 @@ export async function GET(_request: Request, { params }: { params: Promise<Param
   const { slug } = await params;
   const card = findOgCard(slug);
   if (!card) return new Response("Not found", { status: 404 });
-  return new ImageResponse(<Card card={card} />, { ...OG_SIZE, fonts: await fonts });
+  return new ImageResponse(<Card card={card} artSrc={await art} />, {
+    ...OG_SIZE,
+    fonts: await fonts,
+  });
 }

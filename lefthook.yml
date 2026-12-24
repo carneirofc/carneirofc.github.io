@@ -24,7 +24,7 @@ pre-commit:
     # Strip ALL metadata (GPS, device, timestamps) from staged media, lossless,
     # and re-stage the clean file. Requires exiftool (see README).
     - name: strip-media-metadata
-      glob: "*.{jpg,jpeg,png,webp,heic,heif,tiff,gif,mp4,mov,m4v,mkv,avi,webm}"
+      glob: "*.{jpg,jpeg,png,webp,avif,heic,heif,tiff,gif,mp4,mov,m4v,mkv,avi,webm}"
       run: exiftool -all= -overwrite_original {staged_files}
       stage_fixed: true
 

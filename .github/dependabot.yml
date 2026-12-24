@@ -11,3 +11,6 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # Skip releases younger than a week: a hijacked one is usually caught by then.
+    cooldown:
+      default-days: 7

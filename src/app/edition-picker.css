@@ -1,0 +1,213 @@
+/* ── Edition picker ───────────────────────────────────────────────────────
+   Three small `.panel`s in a tier. Two-class selectors, so its place in the
+   components layer doesn't matter. */
+.edition-picker {
+  display: flex;
+}
+.edition-picker .edition-option {
+  --frame: 2px;
+  --lean: 10px;
+  --plate: var(--face);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  min-width: 3.125rem;
+  padding-inline: 0.55rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  pointer-events: none; /* its box overlaps its neighbours: the input is the target */
+}
+.edition-picker .edition-option:not(:first-child) {
+  --tl-x: var(--lean);
+  padding-left: 0.85rem;
+  margin-left: calc(4px - var(--lean));
+}
+.edition-picker .edition-option:not(:last-child) {
+  --br-x: var(--lean);
+  padding-right: 0.85rem;
+}
+.edition-picker .edition-option::before {
+  background: var(--rule);
+}
+.edition-picker .edition-option::after {
+  background: var(--plate);
+}
+.edition-picker svg {
+  display: none;
+  font-size: 1.25rem;
+}
+/* The radio lies over its panel and half of each gutter, cut to their slant. */
+.edition-picker input {
+  position: absolute;
+  inset: 0 -2px;
+  appearance: none;
+  outline: none;
+  cursor: pointer;
+  pointer-events: auto;
+  clip-path: polygon(var(--tl-x) 0, 100% 0, calc(100% - var(--br-x)) 100%, 0 100%);
+}
+
+/* Not on touch, where hover sticks after a tap. */
+@media (hover: hover) {
+  .edition-picker .edition-option:hover {
+    --plate: color-mix(in srgb, var(--rule) 22%, var(--face));
+  }
+}
+.edition-picker .edition-option:active {
+  --plate: color-mix(in srgb, var(--rule) 45%, var(--face));
+}
+/* The chosen panel is printed: solid ink, its lower edge breaking into dots. */
+html:not([data-theme="dark"], [data-theme="comic"]) .edition-picker .pick-light,
+[data-theme="dark"] .edition-picker .pick-dark,
+[data-theme="comic"] .edition-picker .pick-comic {
+  --plate:
+    radial-gradient(circle, var(--dot) 1.5px, #0000 1.9px) 0 100% / 5px 5px repeat-x,
+    radial-gradient(circle, var(--dot) 0.8px, #0000 1.2px) 2.5px calc(100% - 4px) / 5px 5px repeat-x,
+    var(--solid);
+  --solid: var(--text);
+  --dot: var(--face);
+  color: var(--face);
+}
+html[data-theme="dark"] .edition-picker .pick-dark {
+  --solid: var(--lavender);
+}
+html[data-theme="comic"] .edition-picker .pick-comic {
+  --solid: var(--pink);
+  --dot: #ffd21f;
+}
+
+/* Focus always sits on the chosen option, so the ring can go round all three. */
+.edition-picker:has(:focus-visible) {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+
+/* ── Pause the pictures ───────────────────────────────────────────────────
+   One more small panel, before the picker. */
+.pictures-switch.pictures-switch {
+  --frame: 2px;
+  --tl-x: 6px;
+  --br-x: 6px;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+.pictures-switch.pictures-switch::before {
+  background: var(--rule);
+}
+.pictures-switch span:not(.sr-only) {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+html:not([data-pictures="paused"]) .pictures-switch .when-paused.when-paused,
+[data-pictures="paused"] .pictures-switch .when-turning.when-turning {
+  display: none;
+}
+@media (hover: hover) {
+  .pictures-switch.pictures-switch:hover::after {
+    background: color-mix(in srgb, var(--rule) 22%, var(--face));
+  }
+}
+.pictures-switch.pictures-switch:active::after {
+  background: color-mix(in srgb, var(--rule) 45%, var(--face));
+}
+/* Nothing to pause on this page: its room stays, so the header does not shift. */
+html:not(:has(.plate[data-pictures])) .pictures-switch {
+  visibility: hidden;
+}
+/* No picture ever changes by itself. */
+@media (prefers-reduced-motion: reduce) {
+  .site-tools .pictures-switch {
+    display: none;
+  }
+}
+/* On phones the first row is full: it goes to the end of the links. */
+@media (max-width: 719px) {
+  .site-header:has(.pictures-switch) {
+    .site-tools {
+      display: contents;
+    }
+    .site-nav {
+      flex: 1 0 calc(100% - 4rem);
+      width: auto;
+    }
+    .pictures-switch.pictures-switch {
+      order: 4;
+      --tl-y: 3px; /* off the picker above it */
+      --tr-y: 3px;
+    }
+  }
+}
+
+/* Phones and narrow tablets: icons, each target 44px wide at every height of its slant. */
+@media (max-width: 767px) {
+  .edition-picker .edition-option.edition-option {
+    width: 3.125rem; /* 44px, the lean, less the gutter */
+    min-width: 0;
+    padding: 0;
+  }
+  .edition-picker :first-child > svg {
+    margin-right: 5px;
+  }
+  .edition-picker :last-child > svg {
+    margin-left: 5px;
+  }
+  .edition-picker svg {
+    display: block;
+  }
+  .edition-picker .edition-label {
+    display: none;
+  }
+}
+/* The narrowest phones: the language link gives up its icon, then
+   the gaps and the wordmark shrink. */
+@media (max-width: 374px) {
+  .site-tools .nav-link svg {
+    display: none;
+  }
+}
+@media (max-width: 339px) {
+  .site-header {
+    column-gap: 0.25rem;
+  }
+  .site-header:has(.pictures-switch) {
+    column-gap: 0.5rem;
+  }
+  .site-header .site-tools {
+    gap: 0.5rem;
+  }
+  .site-header .wordmark {
+    font-size: 1.5rem;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .edition-picker .edition-option {
+    --rule: var(--text);
+  }
+}
+/* Without scripts nothing can answer. */
+@media (scripting: none) {
+  .site-tools .edition-picker,
+  .site-tools .pictures-switch {
+    display: none;
+  }
+}
+/* globals.css already draws every panel in system colours, outside the layers. */
+@media (forced-colors: active) {
+  html:not([data-theme="dark"], [data-theme="comic"]) .edition-picker .pick-light,
+  [data-theme="dark"] .edition-picker .pick-dark,
+  [data-theme="comic"] .edition-picker .pick-comic {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+  html:not([data-theme="dark"], [data-theme="comic"]) .edition-picker .pick-light::after,
+  [data-theme="dark"] .edition-picker .pick-dark::after,
+  [data-theme="comic"] .edition-picker .pick-comic::after {
+    background: Highlight !important;
+  }
+}

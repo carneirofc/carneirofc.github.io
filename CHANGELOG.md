@@ -7,13 +7,79 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The header's edition switch is a picker with all three editions in view:
+  Print, Night, Comic (P&B, Noite, HQ). It works with arrow keys, Space and
+  Enter, and an edition chosen on an earlier visit still holds (ADR 0018).
+- A new edition no longer crosses the page as a front of dots. The page changes
+  at once and each picture is printed over the old one, nearest the picker
+  first: colour plates sliding into register, a shade and then the lights, or
+  a roller of black ink. Links and buttons keep working meanwhile, and it is
+  instant under `prefers-reduced-motion`.
+- `@carneirofc/ui` is no longer imported.
+- New painted pictures, set in one fantasy world, on every page but Home's hero and
+  eyes strip. They replace the raccoons, the duck and the other drawings, whose files
+  are gone.
+- deedlit.dev, BookOrbit and Saveroom lead the projects, on Home too. The two
+  forks are named as forks, and all three texts say what was hardened.
+- The eyes on Home are redrawn in all three editions, with clear irises, pupils
+  and lashes.
+
+### Fixed
+
+- Comic edition: the Home hero's face reads on phones, with clear lips and nose.
+- The eyes on Home are framed the same in every window: both whole and centred,
+  growing with the width from phones to 4K, with no jump at a breakpoint and no
+  empty ends. The strip has finished opening once it is fully on screen (ADR 0020).
+- The Contact picture on phones and the last panel on wide screens no longer
+  show a strip of blank paper beside the art.
+- The edition switch names the edition a click leads to ("Night edition" /
+  "Print edition", in both languages), with matching icon, tooltip and
+  accessible name, right from the first paint.
+- The edition switch answers at once. It no longer waits for art: the old
+  edition's art stays until the new one arrives. Quick repeated clicks all
+  count, and it works before the page's scripts have loaded.
+- Links that stand alone are 44px tall on touch screens, and the edition switch
+  and buttons no longer look hovered after a tap.
+- A press on the very edge of a button counts as a click, post titles and "Back
+  to all posts" are only clickable on their text, and the current page stands
+  out in forced-colours mode.
+
 ### Added
 
+- A place can hold several pictures that take turns: one panel at a time, about every
+  nine seconds, printed in the edition's own way. Comic rolls on three colour proofs
+  that slide into register, night draws a violet shade and switches the lights on bank
+  by bank, print runs an ink roller across. A button by the edition picker pauses it
+  and is remembered; nothing changes under reduced motion or Save-Data (ADR 0021).
+  Eight places have two pictures: the openers of Projects, Contact and the 404 page,
+  the deedlit.dev, BookOrbit, devops and Seanime panels, and the energy chapter on About.
+- A comic edition: every picture redrawn as a colour comic of the 1990s, with a
+  black line plate over flat colour in cyan, magenta and yellow dots, on a
+  newsprint page. It is the visitor's choice; a first visit still follows the
+  system's light or dark setting (ADR 0018).
+- Home's hero has depth: the sky, the castle and the knight are separate layers
+  that shift as the pointer or the page moves, with snow and embers between them.
+  It loads after the still picture, which stays alone under reduced motion or
+  without JavaScript (ADR 0019). All three editions have their own layers; at
+  rest the comic ones are the still plate, dot for dot.
+- Seanime on the projects page (en and pt-br): my fork of 5rahim's media server,
+  with its own plate. BookOrbit and Saveroom get plates too.
+- Two editions of one page: light is a print edition with 1-bit halftone art,
+  dark is a night edition with the same art in colour. Only the edition
+  on screen is downloaded (ADR 0016).
+- A print stylesheet: every page prints as black on white with page numbers.
+- Projects, About and the blog end on a panel that leads to the next page.
+- Support for forced colours and higher contrast.
+- Art on every page except posts, credited in the footer.
+- Motion on Home: panels land on load and the eyes strip opens on scroll. Off
+  under `prefers-reduced-motion`; nothing depends on it.
 - Footer: a second row with the RSS feed, a link to this site's source, and
   the language switch; the copyright line gets its `©`.
 - Social cards: a 1200×630 PNG per page and post (`/og/<locale>/…/card.png`),
   rendered at build time by one route handler from the registry in
-  `src/lib/og.ts`, in the site's dark palette with Sora and IBM Plex Mono
+  `src/lib/og.ts`, drawn as night-edition panels in the site's own faces
   (vendored WOFF, OFL, in `assets/fonts/`). `og:image` and `twitter:image` point
   at them, and the Twitter card is now `summary_large_image`.
 - RSS 2.0 feeds per locale at `/feed.xml` and `/pt-br/feed.xml`, advertised with
@@ -38,10 +104,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   shape, no `any`, TanStack Query if client-side fetching is ever needed — and
   ADR 0008 recording the Zod decision. `CLAUDE.md` imports it.
 - `zod` as a direct dependency.
-- Live GitHub stats (stars, language, last push) on the project cards, fetched
-  once in the browser with `@tanstack/react-query` and parsed with Zod. Public
-  repos only. ADR 0009 records the decision.
-
+- GitHub stats (stars, language, month of the last push) on the project cards,
+  fetched once per build worker and parsed with Zod. Public repos only. The row
+  is left out when GitHub is unreachable. ADR 0013 records the decision.
 - Baserow FOSS on the projects page (en and pt-br): my MIT-only fork of
   Baserow, with the premium and enterprise editions, the AI code paths, and the
   telemetry removed.
@@ -56,6 +121,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Projects features six entries: `devops-utils`, Seanime, `linux-diagnostics`,
+  BookOrbit, `deedlit.dev` and Saveroom. They sit in tiers of a full-width band
+  and two unequal panels, with the second tier mirrored. Home shows the first
+  tier only. `@carneirofc/ui` moves to the index.
+- Project descriptions are shorter and plainer in both languages. `deedlit.dev`
+  is described as the services portal it is now, and the copy no longer says
+  this site runs the `@carneirofc/ui` design system: it only borrows the theme
+  toggle.
+- About: plainer wording in both languages, bold kept for two facts and a link,
+  career titles in the text face, and "In short" cut down to "Off the clock".
+- The blog index lists its tags only once there are five posts.
+- Every page is redrawn as a page of panels with slanted gutters. Projects is
+  six panels and a dense index, About tells the career as a sequence, and the
+  blog has a reading layout.
+- Type is Grenze Gotisch for short titles and Zen Kaku Gothic New for the rest,
+  replacing Sora.
+- The site uses only the theme toggle from `@carneirofc/ui`; its colours and
+  layout live in `src/app/globals.css`.
+- Dependencies bumped within their majors: Next 16.5.3, React 19.3.1, Tailwind
+  4.3.5, tailwind-merge 3.7.3, lefthook 2.3.3, postcss 8.5.35, prettier 3.10.3
+  and the Node and React types.
 - The pnpm migration is complete: CI installs `@carneirofc/ui`'s runtime deps
   with pnpm from the sibling's own lockfile (`pnpm install --frozen-lockfile
 --prod --filter @carneirofc/ui` at the sibling root) instead of `npm install`,
@@ -202,6 +288,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Removed
 
+- The magi card from the projects page (en and pt-br).
 - The section rail on the home page (three short sections didn't need one; it
   floated in empty margin) and its `home.sections*` dictionary strings. About
   keeps its rail.
@@ -219,6 +306,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Security
 
+- CI publishes the exact artifact that passed the checks instead of building it
+  again, and only the deploy job, which runs no repository code, can write to
+  Pages. Actions are pinned to commit SHAs, permissions are set per job, and
+  checkouts don't persist credentials. The checks also run on pull requests.
+  `pnpm audit --audit-level=high` gates the deploy, and the new `security.yml`
+  repeats it weekly with a full-history gitleaks scan. ADR 0015.
+- Every page carries a Content Security Policy and a referrer policy in `<meta>`
+  tags, added after the build by `scripts/apply-csp.mjs`: nothing is allowed by
+  default, and inline scripts run only if their hash is listed. The build fails
+  on a page without a policy. Zod's JIT is off in the browser
+  (`instrumentation-client.js`) because it probes for `eval`. ADR 0014.
+- Visitors no longer contact a third party: the project cards' GitHub stats
+  moved from the browser to the build, which also drops `@tanstack/react-query`.
+  The build fails if its `GITHUB_TOKEN` appears in `out/`. ADR 0013 supersedes 0009.
+- `postcss.config.js` no longer strips `fonts.gstatic.com` rules, which CodeQL
+  flagged (`js/incomplete-url-substring-sanitization`): they came from
+  `@carneirofc/ui`'s stylesheet, which is no longer imported. The policy's
+  `font-src 'self'` blocks any that come back. `pnpm run test` runs the new
+  `node --test` suites in `scripts/`.
 - `next` 16.4.0 → 16.4.6 (and `eslint-config-next` to match): fixes two
   critical RCEs (GHSA-2464-fhr4-w9xw, GHSA-673q-mjm6-r5xr) and a Server Actions
   DoS (GHSA-p3m5-59mp-jv5r). The static export ships neither the image
@@ -231,10 +337,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `velite>sharp` → ^0.35.5 (libvips/libheif/librsvg CVEs; Velite's
   `metadata()`/`resize().webp()` calls are unchanged in 0.35) and
   `@tailwindcss/typography>postcss-selector-parser` → ^6.1.6.
-- Accepted: `minimatch` 10 under `typescript-eslint` (GHSA-g3hv-75wg-m249,
-  moderate, fixed only in 11). Lint-time only, fed globs from this repo's own
-  config; even the latest `typescript-estree` still asks for ^10. `pnpm audit`
-  goes from 24 findings (2 critical) to this one.
+- `pnpm audit` is clean. The eight findings in `cross-spawn` (critical and
+  high, through `eslint`), `terser` (through `velite`), `semver` and
+  `minimatch` had fixes inside the ranges their parents ask for, so a lockfile
+  refresh was enough and no new override was needed. `typescript-eslint` 8.77
+  moved to `minimatch` 11, which ends the exception accepted earlier for 10.
 
 ## [0.3.0] - 2026-07-14
 

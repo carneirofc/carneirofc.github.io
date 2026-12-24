@@ -9,7 +9,7 @@ export const SITE_URL = "https://carneirofc.github.io";
 /** Browser chrome colour per OS scheme; shared by both root layouts. */
 export const siteViewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7fa" },
+    { media: "(prefers-color-scheme: light)", color: "#edf4ff" },
     { media: "(prefers-color-scheme: dark)", color: "#0a0c13" },
   ],
 };

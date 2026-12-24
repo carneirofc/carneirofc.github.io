@@ -1,12 +1,23 @@
-import { IBM_Plex_Mono, Sora } from "next/font/google";
+import { display, mono, text } from "@/app/fonts";
 import { getDictionary, htmlLang, type Locale } from "@/lib/i18n";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Providers } from "@/components/providers";
-import { THEME_COOKIE_PATTERN } from "@/lib/theme";
+import { HERO_CROPS, HERO_FILES, HERO_PLATE } from "@/lib/hero-art";
+import { PICTURES_TURN } from "@/lib/art";
+import { PicturesTurner } from "@/components/pictures-turner";
+import {
+  PICTURES_COOKIE,
+  THEME_COOKIE,
+  THEME_COOKIE_ATTRIBUTES,
+  THEME_COOKIE_PATTERN,
+} from "@/lib/theme";
 import "@/app/globals.css";
 
+// Sets the edition before first paint. On Home it also starts the hero plate
+// early and keeps the cut-out (horns, blade, grip) back until the plate is
+// ready, so she never appears in pieces. Until the picker hydrates its choices
+// are answered here. So is the button that pauses the pictures, always: its
+// state is `html[data-pictures]`, which CSS and pictures.ts read.
 const themeInitScript = `
 (() => {
   try {
@@ -15,52 +26,48 @@ const themeInitScript = `
     const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     const resolved = stored || preferred;
     document.documentElement.setAttribute("data-theme", resolved);
-    document.documentElement.classList.toggle("dark", resolved === "dark");
+    document.addEventListener("change", ({ target }) => {
+      if (!target.closest(".edition-picker:not([data-live])")) return;
+      document.documentElement.dataset.theme = target.value;
+      document.cookie = "${THEME_COOKIE}=" + target.value + "${THEME_COOKIE_ATTRIBUTES}";
+    });
+    const { dataset } = document.documentElement;
+    if (/(?:^|; )${PICTURES_COOKIE}=paused(?:;|$)/.test(document.cookie)) dataset.pictures = "paused";
+    document.addEventListener("click", ({ target }) => {
+      if (!target.closest(".pictures-switch")) return;
+      dataset.pictures = dataset.pictures === "paused" ? "turning" : "paused";
+      document.cookie = "${PICTURES_COOKIE}=" + dataset.pictures + "${THEME_COOKIE_ATTRIBUTES}";
+    });
+    if (/^\\/(pt-br\\/)?$/.test(location.pathname)) {
+      const crop = ${JSON.stringify(HERO_CROPS)}.find(([query]) => matchMedia(query).matches);
+      const plate = new Image();
+      const show = () => document.documentElement.classList.remove("hero-loading");
+      document.documentElement.classList.add("hero-loading");
+      plate.fetchPriority = "high";
+      plate.src = "${HERO_PLATE}" + ${JSON.stringify(HERO_FILES)}[resolved].join(crop ? crop[1] : "");
+      plate.decode().then(show, show);
+    }
   } catch {}
 })();
 `;
 
-const display = Sora({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["400", "500", "600", "700"],
-});
-
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "500"],
-});
-
 export function SiteShell({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   return (
-    <html lang={htmlLang[locale]} suppressHydrationWarning>
+    <html lang={htmlLang[locale]} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body
-        className={`${display.variable} ${mono.variable} font-(family-name:--font-display) antialiased`}
-      >
-        {/* First tab stop: jump past the header nav. Visually hidden until
-            focused, then pinned over the header's top-left corner. */}
-        <a
-          href="#main"
-          className="focus-ring sr-only rounded-md focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-surface focus:px-3 focus:py-2 focus:text-ui-sm focus:text-text focus:shadow-soft"
-        >
+      <body className={`${display.variable} ${text.variable} ${mono.variable}`}>
+        {/* First tab stop: jump past the header nav. */}
+        <a href="#main" className="skip-link">
           {getDictionary(locale).nav.skipToContent}
         </a>
-        <Providers>
-          <ThemeToggle />
-          <SiteHeader locale={locale} />
-          <main
-            id="main"
-            tabIndex={-1}
-            className="mx-auto w-full max-w-4xl px-4 pb-16 pt-10 outline-none sm:px-6 lg:px-8"
-          >
-            {children}
-          </main>
-          <SiteFooter locale={locale} />
-        </Providers>
+        <SiteHeader locale={locale} />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <SiteFooter locale={locale} />
+        {PICTURES_TURN && <PicturesTurner />}
       </body>
     </html>
   );

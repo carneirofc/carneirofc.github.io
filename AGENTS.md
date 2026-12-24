@@ -26,7 +26,7 @@ node scripts/check-translations.mjs
   Velite's `s` in `velite.config.ts` — keep it there.
 - Examples: `projectEntrySchema` / `dictionarySchema` in `src/lib/i18n.ts`
   (parsed at module load, so a bad entry fails the build), `themeSchema` in
-  `src/components/theme-toggle.tsx`, the schemas in `scripts/*.mjs`.
+  `src/lib/theme.ts`, the schemas in `scripts/*.mjs`.
 
 ## Never `any`
 

@@ -1,23 +1,36 @@
-import { PageHeader } from "@/components/page-header";
+import { NextPage } from "@/components/next-page";
+import { Opener } from "@/components/opener";
+import { FeaturedProjects, ProjectLinks } from "@/components/project-panel";
+import { ART } from "@/lib/art";
 import { getDictionary, type Locale } from "@/lib/i18n";
-import { ProjectCard } from "@/components/project-card";
 
 export function ProjectsPage({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
+  const rest = t.projects.entries.filter((project) => !(project.name in ART.projects));
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
-        subtitle={t.projects.subtitle}
-        title={t.projects.title}
-        description={t.projects.description}
-      />
+    <>
+      <Opener place={ART.pages.projects} title={t.projects.title}>
+        <p>{t.projects.description}</p>
+      </Opener>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {t.projects.entries.map((project) => (
-          <ProjectCard key={project.name} project={project} locale={locale} />
-        ))}
-      </div>
-    </div>
+      <section className="page section" aria-label={t.projects.featured}>
+        <FeaturedProjects locale={locale} heading="h2" />
+      </section>
+
+      <section className="page section">
+        <h2 className="title-lg">{t.projects.more}</h2>
+        <ul className="project-index">
+          {rest.map((project) => (
+            <li key={project.name}>
+              <h3>{project.name}</h3>
+              <p>{project.description}</p>
+              <ProjectLinks project={project} locale={locale} />
+            </li>
+          ))}
+        </ul>
+      </section>
+      <NextPage locale={locale} to="about" />
+    </>
   );
 }

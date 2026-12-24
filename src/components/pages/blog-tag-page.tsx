@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LuChevronLeft } from "react-icons/lu";
-import { InfoChip } from "@/components/info-chip";
-import { PageHeader } from "@/components/page-header";
+import { LuArrowLeft } from "react-icons/lu";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 import { getAllTags, getPostsByTag } from "@/lib/posts";
-import { PostCard } from "@/components/post-card";
+import { PostList } from "@/components/post-list";
 import { pageMetadata } from "@/lib/metadata";
 
 export function tagStaticParams(locale: Locale): { tag: string }[] {
@@ -27,31 +25,17 @@ export function BlogTagPage({ locale, tag }: { locale: Locale; tag: string }) {
   if (posts.length === 0) notFound();
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
-        subtitle={t.blog.tagSubtitle}
-        title={`#${tag}`}
-        description={t.blog.tagDescription(tag)}
-        pills={
-          <InfoChip>
-            {posts.length} {posts.length === 1 ? t.blog.postSingular : t.blog.postPlural}
-          </InfoChip>
-        }
-      />
-
-      <div className="flex flex-col gap-4">
-        {posts.map((post) => (
-          <PostCard key={post.slug} post={post} />
-        ))}
-      </div>
-
-      <Link
-        href={localePath(locale, "/blog/")}
-        className="focus-ring cyber-muted inline-flex items-center gap-1 rounded-md text-ui-sm hover:text-text"
-      >
-        <LuChevronLeft aria-hidden className="h-3.5 w-3.5 shrink-0" />
-        {t.blog.backToAll}
-      </Link>
-    </div>
+    <PostList
+      locale={locale}
+      title={`#${tag}`}
+      description={t.blog.tagDescription(tag)}
+      posts={posts}
+      nav={
+        <Link href={localePath(locale, "/blog/")} className="link">
+          <LuArrowLeft aria-hidden />
+          {t.blog.backToAll}
+        </Link>
+      }
+    />
   );
 }

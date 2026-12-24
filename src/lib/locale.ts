@@ -35,6 +35,8 @@ export type LocalizedPath = z.infer<typeof localizedPathSchema>;
  * link lands on the generated page instead of a Pages redirect.
  */
 export function alternatePath(pathname: string): LocalizedPath {
+  // The one 404 page is served for any address, so it has no counterpart.
+  if (pathname.startsWith("/_not-found")) return { locale: "pt-br", path: "/pt-br/" };
   if (pathname === "/pt-br" || pathname.startsWith("/pt-br/")) {
     return { locale: "en", path: pathname.replace(/^\/pt-br/, "") || "/" };
   }

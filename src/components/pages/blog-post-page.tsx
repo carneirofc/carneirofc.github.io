@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LuChevronLeft } from "react-icons/lu";
+import { LuArrowLeft } from "react-icons/lu";
 import { TagLinks } from "@/components/tag-links";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
-import {
-  formatDate,
-  getAllPosts,
-  getPostBySlug,
-  getTranslation,
-  readingTimeMinutes,
-} from "@/lib/posts";
+import { getAllPosts, getPostBySlug, getTranslation } from "@/lib/posts";
 import { MDXContent } from "@/components/mdx-content";
 import { pageMetadata } from "@/lib/metadata";
-import { MetaDot } from "@/components/meta-dot";
+import { NextPage } from "@/components/next-page";
+import { Panel } from "@/components/panel";
+import { PostMeta } from "@/components/post-list";
 import { JsonLd } from "@/components/json-ld";
 import { postJsonLd } from "@/lib/structured-data";
 import { ogImagePath } from "@/lib/og";
@@ -47,39 +43,29 @@ export function BlogPostPage({ locale, slug }: { locale: Locale; slug: string })
   if (!post) notFound();
 
   return (
-    <article className="flex flex-col gap-8">
-      <JsonLd data={postJsonLd(post, ogImagePath(locale, `/blog/${slug}/`))} />
-      <header className="flex flex-col gap-3">
-        <p className="cyber-muted text-ui-xs uppercase tracking-[0.24em]">
-          <Link
-            href={localePath(locale, "/blog/")}
-            className="focus-ring rounded-md hover:text-text"
-          >
-            {t.blog.subtitle}
-          </Link>
-        </p>
-        <h1 className="cyber-title text-ui-display font-semibold">{post.title}</h1>
-        <div className="cyber-muted flex flex-wrap items-center gap-2 text-ui-sm">
-          <time dateTime={post.date}>{formatDate(post.date, locale)}</time>
-          <MetaDot />
-          <span>{t.blog.minRead(readingTimeMinutes(post.metadata.readingTime))}</span>
+    <>
+      <article className="post page">
+        <JsonLd data={postJsonLd(post, ogImagePath(locale, `/blog/${slug}/`))} />
+        <Panel className="post-head">
+          <header className="panel-text">
+            <h1>{post.title}</h1>
+            <PostMeta post={post} />
+            <TagLinks locale={locale} tags={post.tags.map((tag) => ({ tag }))} />
+          </header>
+        </Panel>
+
+        <div className="prose post-body">
+          <MDXContent code={post.content} />
         </div>
-        <TagLinks locale={locale} tags={post.tags.map((tag) => ({ tag }))} />
-      </header>
 
-      <div className="prose max-w-none">
-        <MDXContent code={post.content} />
-      </div>
-
-      <footer className="border-t border-line/80 pt-6">
-        <Link
-          href={localePath(locale, "/blog/")}
-          className="focus-ring cyber-muted inline-flex items-center gap-1 rounded-md text-ui-sm hover:text-text"
-        >
-          <LuChevronLeft aria-hidden className="h-3.5 w-3.5 shrink-0" />
-          {t.blog.backToAll}
-        </Link>
-      </footer>
-    </article>
+        <footer className="post-foot">
+          <Link href={localePath(locale, "/blog/")} className="link">
+            <LuArrowLeft aria-hidden />
+            {t.blog.backToAll}
+          </Link>
+        </footer>
+      </article>
+      <NextPage locale={locale} to="contact" />
+    </>
   );
 }

@@ -12,7 +12,6 @@ export const ogCardSchema = z.object({
   locale: localeSchema,
   /** Site path without the locale prefix, e.g. "/blog/hello-world/". */
   path: z.string().startsWith("/").endsWith("/"),
-  eyebrow: z.string().min(1),
   title: z.string().min(1),
   description: z.string().optional(),
   /** Small print under the description: a post's date and tags. */
@@ -41,42 +40,36 @@ function cardsFor(locale: Locale): OgCard[] {
     {
       locale,
       path: "/",
-      eyebrow: t.home.subtitle,
       title: about.name,
       description: about.headline,
     },
     {
       locale,
       path: "/about/",
-      eyebrow: t.about.subtitle,
       title: t.about.title,
       description: t.about.description,
     },
     {
       locale,
       path: "/blog/",
-      eyebrow: t.blog.subtitle,
       title: t.blog.title,
       description: t.blog.description,
     },
     {
       locale,
       path: "/projects/",
-      eyebrow: t.projects.subtitle,
       title: t.projects.title,
       description: t.projects.description,
     },
     {
       locale,
       path: "/contact/",
-      eyebrow: t.contact.subtitle,
       title: t.contact.title,
       description: t.contact.description,
     },
     ...posts.map((post) => ({
       locale,
       path: `/blog/${post.slug}/`,
-      eyebrow: t.blog.subtitle,
       title: post.title,
       description: post.excerpt,
       meta: [formatDate(post.date, locale), ...post.tags.map((tag) => `#${tag}`)],
@@ -84,7 +77,6 @@ function cardsFor(locale: Locale): OgCard[] {
     ...getAllTags(locale).map(({ tag }) => ({
       locale,
       path: `/blog/tags/${tag}/`,
-      eyebrow: t.blog.tagSubtitle,
       title: `#${tag}`,
       description: t.blog.tagDescription(tag),
     })),

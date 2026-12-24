@@ -17,13 +17,14 @@ export function LocaleSwitch({ label, ariaLabel }: { label: string; ariaLabel: s
   return (
     <Link
       href={target.path}
-      className="focus-ring cyber-muted inline-flex items-center gap-1.5 rounded-md text-ui-sm transition-colors hover:text-text"
+      className="nav-link"
       // The accessible name starts with the visible label (WCAG 2.5.3, label
       // in name) so voice users can say "click PT-BR".
-      aria-label={`${label} — ${ariaLabel}`}
+      aria-label={`${label}: ${ariaLabel}`}
+      lang={htmlLang[target.locale]}
       hrefLang={htmlLang[target.locale]}
     >
-      <LuLanguages aria-hidden className="h-3.5 w-3.5" />
+      <LuLanguages aria-hidden />
       {label}
     </Link>
   );

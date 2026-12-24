@@ -4,8 +4,7 @@ Personal landing page + blog for **Cláudio Carneiro**, served at
 [https://carneirofc.github.io/](https://carneirofc.github.io/).
 
 Next.js static export (`output: "export"`) + [Velite](https://velite.js.org)
-MDX content + the shared [`@carneirofc/ui`](https://github.com/carneirofc/deedlit.dev.ui/tree/master/deedlit.dev.ui)
-design system, deployed to GitHub Pages via GitHub Actions.
+MDX content, deployed to GitHub Pages via GitHub Actions.
 
 This README is the how-to. See [`CONTEXT.md`](./CONTEXT.md) for what the system
 is and the invariants it keeps, and [`docs/adr/`](./docs/adr/) for why each
@@ -24,8 +23,7 @@ piece was chosen.
       └── deedlit.dev.ui/
   ```
 
-  Run `pnpm install` once in the sibling too: the UI source resolves its
-  runtime deps (`radix-ui`, `cva`, …) from its own tree.
+  Nothing imports it any more (ADR 0018); the dependency itself has yet to go.
 
 - **[exiftool](https://exiftool.org/)** — required by the pre-commit hook that
   strips metadata from images/videos (`pacman -S perl-image-exiftool`,
@@ -38,11 +36,16 @@ piece was chosen.
 ```sh
 pnpm install        # also installs the Lefthook git hooks
 pnpm run dev        # velite build + next dev
-pnpm run build      # velite build + next build -> out/
+pnpm run build      # velite build + next build -> out/, then the output checks
+pnpm run test       # node --test scripts/*.test.mjs
 pnpm run lint       # eslint
 pnpm run typecheck  # tsc --noEmit (run `pnpm run velite` first on a fresh clone)
 pnpm run format     # prettier --write
 ```
+
+The build fetches the project cards' stats from the GitHub API and leaves them
+out when it can't. Set `GITHUB_TOKEN` if you hit the anonymous rate limit
+(60 requests/hour).
 
 ## Writing content
 
@@ -82,11 +85,17 @@ still carries GPS/device/timestamp tags.
 
 ## CI/CD
 
-`.github/workflows/deploy.yml` runs on pushes to `main`:
+`.github/workflows/deploy.yml` runs on pushes to `main`, and without the last
+step on pull requests:
 
-1. **checks** — ESLint, Prettier, `tsc`, media-metadata safety-net.
-2. **gitleaks** — full-history secret scan.
-3. **deploy** — gated on both; builds and publishes `out/` to GitHub Pages.
+1. **checks** — `pnpm audit`, the build, translation parity, Prettier, ESLint,
+   `tsc`, tests, media-metadata safety-net. Uploads `out/` if all pass.
+2. **gitleaks** — secret scan of the pushed commits.
+3. **deploy** — gated on both; publishes the `out/` that `checks` uploaded.
+
+`security.yml` repeats the audit every week and scans the full history for
+secrets. Actions are pinned to commit SHAs; after editing a workflow, run
+`uvx zizmor .github/workflows`. ADR 0015 has the reasoning.
 
 CI clones `deedlit.dev.ui` as a sibling directory, pinned to the `DEEDLIT_REF`
 sha in `deploy.yml`, and installs the UI's runtime deps from the sibling's own
@@ -99,7 +108,7 @@ link, so it does not change (ADR 0011).
 cannot resolve the sibling `link:` dependency, so dependency bumps are manual)
 round out the security tooling. GitHub's dependency graph does not read pnpm
 12's two-document `pnpm-lock.yaml`, so Dependabot security _alerts_ do not fire
-for npm packages either; run `pnpm audit` before releases (ADR 0011).
+for npm packages either; `pnpm audit` in CI takes their place.
 
 ### One-time repo setup
 
@@ -108,3 +117,13 @@ GitHub Pages must be set to build from **GitHub Actions**:
 ```sh
 gh api -X POST repos/carneirofc/carneirofc.github.io/pages -f build_type=workflow
 ```
+
+Recommended, under **Settings** (none of it can be expressed in committed code):
+
+- **Rules → Rulesets**: on `main`, block force pushes and deletion, and require
+  the `checks`, `gitleaks` and `Analyze` status checks.
+- **Advanced Security**: secret scanning, push protection, and private
+  vulnerability reporting.
+- **Actions → General**: require actions to be pinned to a full-length commit
+  SHA.
+- **Environments → github-pages**: allow deployments from `main` only.

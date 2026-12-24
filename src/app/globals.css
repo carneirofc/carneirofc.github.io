@@ -1,131 +1,1639 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @plugin "@tailwindcss/typography";
-/* Tailwind v4 source registration (replaces classic content globs). */
-@source "./**/*.{ts,tsx,js,jsx,mdx}";
-@source "../components/**/*.{ts,tsx,js,jsx,mdx}";
-@source "../lib/**/*.{ts,tsx,js,jsx}";
-@source "../../content/**/*.mdx";
-/* The UI is a sibling `file:` checkout (docs/adr/0003), so its classes are
-   scanned straight from that source tree. */
-@source "../../../deedlit.dev.ui/deedlit.dev.ui/src/**/*.{ts,tsx,js,jsx}";
-/* Shared visual system from @carneirofc/ui. Keep app-level globals thin. */
-@import "@carneirofc/ui/styles.css";
+@source "../**/*.{ts,tsx}";
+@import "./edition-picker.css" layer(components);
+@import "./press.css";
 
-/* Dark mode follows the `.dark` class set by the theme toggle / init script. */
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* App token aliases mirroring deedlit.dev so both sites stay in sync.
-   The accent is NOT redefined here: @carneirofc/ui's --accent-cyan is the
-   single accent source so the app can't drift from the shared system. */
+/* ── Tokens ──────────────────────────────────────────────────────────────
+   Light = print edition, dark = night, comic = a 1990s colour comic. The art
+   plates carry their own colours; these are the only ones the interface uses. */
 :root {
-  --base: 247 247 250;
-  --surface: 255 255 255;
-  --line: 210 214 229;
-  --text: 21 24 37;
-  --muted: 93 100 124;
+  color-scheme: light;
+  --page: #edf4ff;
+  --face: #ffffff;
+  --ink: #0b0910;
+  --text: #0f1220;
+  --muted: #4a5270;
+  --line: #b9c6e2;
+  --cyan: #006a9e;
+  --pink: #b3128b;
+  --lavender: #5f45b8;
+  --on-accent: #ffffff;
+  --frame-ink: linear-gradient(100deg, var(--cyan), var(--lavender) 50%, var(--pink));
+  --rule: var(--lavender);
+  --caption: var(--face);
+
+  --gutter: 14px;
+  --margin: 24px;
+  --frame: 4px;
+  --page-max: 1440px;
 }
 
-html[data-theme="dark"],
-.dark {
-  --base: 10 12 19;
-  --surface: 16 19 31;
-  --line: 57 63 94;
-  --text: 232 236 255;
-  --muted: 160 168 206;
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0a0c13;
+  --face: #04060d;
+  --text: #eef1ff;
+  --muted: #a9b2d8;
+  --line: #2c3352;
+  --cyan: #24d7ff;
+  --pink: #ff59dd;
+  --lavender: #b09aff;
+  --on-accent: #0a0c13;
+}
+
+/* Newsprint: warm paper, solid black rules, the three accents as inks. */
+[data-theme="comic"] {
+  --page: #f3e5c8;
+  --face: #fdf6e3;
+  --ink: #15101a;
+  --text: #15101a;
+  --muted: #5a4a4c;
+  --line: #c9b38a;
+  --cyan: #005f8f;
+  --pink: #b3005e;
+  --lavender: #5a35a8;
+  --on-accent: #fffdf6;
+  --frame-ink: var(--ink);
+  --rule: var(--ink);
+  --caption: #ffd84a; /* the narrator's box */
+}
+
+@media (max-width: 719px) {
+  :root {
+    --gutter: 10px;
+    --margin: 12px;
+    --frame: 3px;
+  }
 }
 
 @theme inline {
-  --color-base: rgb(var(--base));
-  --color-surface: rgb(var(--surface));
-  --color-line: rgb(var(--line));
-  --color-text: rgb(var(--text));
-  --color-muted: rgb(var(--muted));
-  --color-accent: var(--accent-cyan);
-  --shadow-soft: 0 10px 30px rgba(6, 8, 18, 0.24);
-  --radius-xl2: 1.25rem;
+  --font-sans: var(--font-zen);
+  --font-display: var(--font-grenze);
+  --font-mono: var(--font-plex);
+  --default-mono-font-family: var(--font-plex);
 }
 
-/* Accent buttons signal hover with shadow only; cancel the package's lift so
-   each element carries a single hover signal (see lib/ui.ts). Unlayered on
-   purpose — it must out-cascade the package's unlayered .cyber-button:hover. */
-.cyber-button:hover {
-  transform: none;
-}
-
-html,
-body {
-  min-height: 100%;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
+/* ── Page surface ─────────────────────────────────────────────────────── */
+@layer base {
   html {
-    scroll-behavior: auto;
+    scrollbar-color: var(--lavender) var(--page);
+  }
+  body {
+    background: var(--page);
+    color: var(--text);
+    font-family: var(--font-zen);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    overflow-x: clip;
+    outline: none;
+  }
+  ::selection {
+    background: var(--pink);
+    color: var(--on-accent);
+  }
+  :focus-visible {
+    outline: 3px solid var(--pink);
+    outline-offset: 3px;
+  }
+  :target {
+    scroll-margin-top: 2rem;
   }
 }
 
-/* Page sections: clear the sticky header for native #hash / :target jumps. */
-.section-anchor {
-  scroll-margin-top: 6rem;
+@layer components {
+  .page {
+    width: 100%;
+    max-width: calc(var(--page-max) + 2 * var(--margin));
+    margin-inline: auto;
+    padding-inline: var(--margin);
+  }
+  .muted {
+    color: var(--muted);
+  }
+
+  .title-lg,
+  .title-md {
+    font-family: var(--font-grenze);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .title-lg {
+    font-size: clamp(2.75rem, 1.9rem + 3.4vw, 5rem);
+    line-height: 0.95;
+  }
+  .title-md {
+    font-size: clamp(1.75rem, 1.55rem + 0.7vw, 2.25rem);
+    line-height: 1.05;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 1.75rem;
+    color: var(--cyan);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+  .footer-links .link {
+    overflow-wrap: anywhere;
+  }
+  .link:hover {
+    color: var(--pink);
+    text-decoration-color: currentColor;
+  }
+  .link svg {
+    flex: none;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.75rem;
+    padding: 0.4rem 1.25rem;
+    border: 2px solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+    box-shadow: 3px 3px 0 var(--text);
+  }
+  /* A stamp: pressing drops it onto the page in one frame, no easing. */
+  .button:active {
+    position: relative;
+    translate: 3px 3px;
+    box-shadow: none;
+  }
+  /* Still covers where the button was, or a press on its edge is no click. */
+  .button:active::before {
+    content: "";
+    position: absolute;
+    inset: -5px 0 0 -5px;
+  }
+  /* Not on touch, where hover sticks after a tap. */
+  @media (hover: hover) {
+    .button:hover {
+      background: var(--face);
+      color: var(--accent);
+    }
+  }
+  .button-pink {
+    --accent: var(--pink);
+  }
+  .button-cyan {
+    --accent: var(--cyan);
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    background: var(--face);
+    color: var(--text);
+    font-weight: 700;
+  }
+  .skip-link:not(:focus) {
+    transform: translateY(-300%);
+  }
+
+  /* ── Header and footer ──────────────────────────────────────────────── */
+  .site-header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.75rem;
+    padding-block: 0.75rem;
+  }
+  .wordmark {
+    margin-right: auto;
+    font-family: var(--font-grenze);
+    font-size: 1.75rem;
+    line-height: 2.75rem;
+  }
+  .wordmark:hover {
+    color: var(--pink);
+  }
+  .site-nav,
+  .site-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.75rem;
+    font-weight: 700;
+    text-decoration: underline 3px transparent;
+    text-underline-offset: 0.4em;
+  }
+  .nav-link:hover {
+    color: var(--pink);
+  }
+  .nav-link[aria-current] {
+    text-decoration-color: var(--pink);
+  }
+  .site-footer {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 5rem;
+    padding-block: 1.5rem 2.5rem;
+    font-size: 0.9375rem;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+  }
+
+  @media (max-width: 719px) {
+    .site-header {
+      gap: 0 0.75rem;
+      padding-block: 0.25rem 0.5rem;
+    }
+    .site-nav {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .site-tools {
+      gap: 1rem;
+    }
+  }
+
+  /* ── Panels ─────────────────────────────────────────────────────────────
+     Eight insets move the four corners. The frame is one clipped layer, the
+     face a second one inset by --frame. */
+  .panel {
+    --tl-x: 0px;
+    --tl-y: 0px;
+    --tr-x: 0px;
+    --tr-y: 0px;
+    --br-x: 0px;
+    --br-y: 0px;
+    --bl-x: 0px;
+    --bl-y: 0px;
+    position: relative;
+    isolation: isolate;
+  }
+  .panel::before,
+  .panel::after,
+  .panel-art {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .panel::before {
+    background: var(--frame-ink);
+    clip-path: polygon(
+      var(--tl-x) var(--tl-y),
+      calc(100% - var(--tr-x)) var(--tr-y),
+      calc(100% - var(--br-x)) calc(100% - var(--br-y)),
+      var(--bl-x) calc(100% - var(--bl-y))
+    );
+  }
+  .panel:has(> .panel-art)::after {
+    content: none;
+  }
+  .panel::after,
+  .panel-art {
+    clip-path: polygon(
+      calc(var(--tl-x) + var(--frame)) calc(var(--tl-y) + var(--frame)),
+      calc(100% - var(--tr-x) - var(--frame)) calc(var(--tr-y) + var(--frame)),
+      calc(100% - var(--br-x) - var(--frame)) calc(100% - var(--br-y) - var(--frame)),
+      calc(var(--bl-x) + var(--frame)) calc(100% - var(--bl-y) - var(--frame))
+    );
+    background: var(--face);
+    overflow: hidden;
+  }
+  .intro::after,
+  .opener-title::after,
+  .post-head::after {
+    background: var(--caption);
+  }
+  [data-theme="comic"] .button {
+    border-color: var(--ink);
+  }
+  .panel-text {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 0.6rem;
+    height: 100%;
+    padding: 1.25rem 1.75rem;
+  }
+  /* ── Art plates: cropped, never scaled ──────────────────────────────── */
+  .plate {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .plate picture {
+    display: none;
+  }
+  html:not([data-theme="dark"], [data-theme="comic"]) .edition-print,
+  [data-theme="dark"] .edition-night,
+  [data-theme="comic"] .edition-comic,
+  .plate .held {
+    display: contents;
+  }
+  .plate img {
+    flex: none;
+    max-width: none;
+    height: auto;
+  }
+  /* ── Home: hero ─────────────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    --hero-frame-top: 74px;
+    /* The lower edge passes just above the wreckage in the scene: any lower
+       and its spikes show as cut-off specks. */
+    --hero-height: 540px;
+    height: var(--hero-height);
+  }
+  .hero-panel {
+    position: absolute;
+    inset: var(--hero-frame-top) var(--margin) 0;
+    --br-y: 72px;
+  }
+  .hero-plate,
+  .hero-breakout {
+    background-repeat: no-repeat;
+  }
+  .hero-plate {
+    position: absolute;
+    inset: calc(-1 * var(--hero-frame-top)) 0 0;
+    background-image: url("/art/vanguard-print.webp");
+    background-size: 1440px 576px;
+  }
+  .hero-breakout {
+    position: absolute;
+    top: 0;
+    left: calc(var(--margin) - 36px);
+    width: 858px;
+    height: 360px;
+    background-image: url("/art/vanguard-cut-print.webp");
+    background-size: 100% 100%;
+    pointer-events: none;
+  }
+  .hero-loading .hero-breakout {
+    visibility: hidden;
+  }
+  [data-theme="dark"] .hero-plate {
+    background-image: image-set(
+      url("/art/vanguard-night.avif") type("image/avif"),
+      url("/art/vanguard-night.webp") type("image/webp")
+    );
+  }
+  [data-theme="dark"] .hero-breakout {
+    background-image: image-set(
+      url("/art/vanguard-cut-night.avif") type("image/avif"),
+      url("/art/vanguard-cut-night.webp") type("image/webp")
+    );
+  }
+  @media (min-width: 1200px) {
+    .hero {
+      /* Horns and blade rise into the empty middle of the header. */
+      margin-top: -58px;
+    }
+  }
+  /* Laptop screens: keep the links in the first view. */
+  @media (min-width: 1200px) and (max-height: 800px) {
+    .hero {
+      --hero-height: 492px;
+    }
+  }
+  /* Phones on their side: a close-up inside the frame, then the intro. */
+  @media (min-width: 720px) and (max-width: 1199px) and (max-height: 500px) {
+    .hero {
+      --hero-frame-top: 0px;
+      --hero-height: 152px;
+    }
+    .hero-plate {
+      background-position: 0 -80px;
+    }
+    .hero-breakout {
+      display: none;
+    }
+  }
+  /* Past the page's width the hero shows more of the scene at the same scale.
+     --reach is how far it goes beyond the column on each side; its lower edge
+     keeps the column's slope, so the tier below still follows it. */
+  @media (min-width: 1489px) {
+    .hero {
+      --reach: calc((min(100vw - 2 * var(--margin), 2268px) - var(--page-max)) / 2);
+      height: calc(var(--hero-height) + 0.05 * var(--reach));
+    }
+    .hero-panel {
+      inset-inline: calc(var(--margin) - var(--reach));
+      --br-y: calc(72px + 0.1 * var(--reach));
+    }
+    .hero-plate {
+      background-image: url("/art/vanguard-print-wide.webp");
+      background-position: 50% 0;
+      background-size: 2268px 576px;
+    }
+    .hero-breakout {
+      background-image: url("/art/vanguard-cut-print-wide.webp");
+    }
+    [data-theme="dark"] .hero-plate {
+      background-image: image-set(
+        url("/art/vanguard-night-wide.avif") type("image/avif"),
+        url("/art/vanguard-night-wide.webp") type("image/webp")
+      );
+    }
+    [data-theme="dark"] .hero-breakout {
+      background-image: image-set(
+        url("/art/vanguard-cut-night-wide.avif") type("image/avif"),
+        url("/art/vanguard-cut-night-wide.webp") type("image/webp")
+      );
+    }
+    .hero + .tier-intro {
+      --reach: calc((min(100vw - 2 * var(--margin), 2268px) - var(--page-max)) / 2);
+      margin-top: calc(var(--gutter) - 72px - 0.05 * var(--reach));
+    }
+  }
+  @media (max-width: 719px) {
+    .hero {
+      --hero-frame-top: 36px;
+      height: 302px;
+    }
+    .hero-panel {
+      --br-y: 28px;
+    }
+    .hero-plate {
+      background-image: url("/art/vanguard-print-sm.webp");
+      background-size: 719px 302px;
+    }
+    .hero-breakout {
+      left: calc(var(--margin) + 48px);
+      width: 296px;
+      height: 60px;
+      background-image: url("/art/vanguard-cut-print-sm.webp");
+    }
+    [data-theme="dark"] .hero-plate {
+      background-image: image-set(
+        url("/art/vanguard-night-sm.avif") type("image/avif"),
+        url("/art/vanguard-night-sm.webp") type("image/webp")
+      );
+    }
+    [data-theme="dark"] .hero-breakout {
+      background-image: image-set(
+        url("/art/vanguard-cut-night-sm.avif") type("image/avif"),
+        url("/art/vanguard-cut-night-sm.webp") type("image/webp")
+      );
+    }
+  }
+  /* The comic edition of the hero, in its three crops. */
+  [data-theme="comic"] .hero-plate {
+    background-image: url("/art/vanguard-comic.webp");
+  }
+  [data-theme="comic"] .hero-breakout {
+    background-image: url("/art/vanguard-cut-comic.webp");
+  }
+  @media (min-width: 1489px) {
+    [data-theme="comic"] .hero-plate {
+      background-image: url("/art/vanguard-comic-wide.webp");
+    }
+    [data-theme="comic"] .hero-breakout {
+      background-image: url("/art/vanguard-cut-comic-wide.webp");
+    }
+  }
+  @media (max-width: 719px) {
+    [data-theme="comic"] .hero-plate {
+      background-image: url("/art/vanguard-comic-sm.webp");
+    }
+    [data-theme="comic"] .hero-breakout {
+      background-image: url("/art/vanguard-cut-comic-sm.webp");
+    }
+  }
+
+  /* ── Depth: a still picture's layers over it (depth.tsx) ─────────────── */
+  .depth,
+  .depth-in,
+  .depth-out,
+  .depth canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .depth {
+    --plate-x: 0px;
+    --plate-y: 0px;
+    /* How far the front layer may leave the frame: left and up. */
+    --out-x: 0px;
+    --out-y: 0px;
+  }
+  .depth[data-live] {
+    animation: depth-arrive 0.4s backwards;
+  }
+  .depth-in {
+    overflow: hidden;
+    clip-path: polygon(
+      calc(var(--tl-x) + var(--frame)) calc(var(--tl-y) + var(--frame)),
+      calc(100% - var(--tr-x) - var(--frame)) calc(var(--tr-y) + var(--frame)),
+      calc(100% - var(--br-x) - var(--frame)) calc(100% - var(--br-y) - var(--frame)),
+      calc(var(--bl-x) + var(--frame)) calc(100% - var(--bl-y) - var(--frame))
+    );
+  }
+  .depth-out {
+    clip-path: polygon(
+      calc(var(--frame) - var(--out-x)) calc(var(--frame) - var(--out-y)),
+      calc(100% - var(--frame)) calc(var(--frame) - var(--out-y)),
+      calc(100% - var(--br-x) - var(--frame)) calc(100% - var(--br-y) - var(--frame)),
+      calc(var(--bl-x) + var(--frame)) calc(100% - var(--bl-y) - var(--frame)),
+      calc(var(--frame) - var(--out-x)) calc(100% - var(--bl-y) - var(--frame))
+    );
+  }
+  .depth img {
+    position: absolute;
+    max-width: none;
+    margin: var(--plate-y) 0 0 var(--plate-x);
+    will-change: transform;
+  }
+  .depth canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero .depth {
+    --plate-y: calc(-1 * var(--hero-frame-top));
+    --out-x: 80px;
+    --out-y: 140px;
+  }
+  .hero:has(.depth[data-live]) .hero-breakout {
+    visibility: hidden;
+    transition: visibility 0s 0.4s;
+  }
+  @media (min-width: 1489px) {
+    .hero .depth {
+      --plate-x: round(calc(50% - 1134px), 1px);
+    }
+  }
+  @media (max-width: 719px) {
+    .hero .depth {
+      --out-x: 0px;
+    }
+  }
+
+  /* ── Home: second tier ──────────────────────────────────────────────── */
+  .tier-intro {
+    --s: 56px;
+    display: grid;
+    gap: var(--gutter);
+    margin-top: var(--gutter);
+  }
+  .intro-art {
+    min-height: 240px;
+  }
+  .post-link {
+    display: block;
+    width: fit-content;
+    color: var(--cyan);
+    font-weight: 700;
+    text-decoration: underline 2px;
+    text-underline-offset: 0.25em;
+  }
+  .post-link:hover {
+    color: var(--pink);
+  }
+  .intro-headline {
+    font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .intro .actions {
+    margin-top: 0.4rem;
+  }
+  @media (min-width: 1200px) {
+    .tier-intro {
+      grid-template-columns: 1.2fr 1.2fr 0.75fr;
+      min-height: 290px;
+      /* Follow the hero's rising bottom edge. */
+      margin-top: calc(var(--gutter) - 72px);
+    }
+    .intro {
+      --tl-y: 72px;
+      --tr-y: 45px;
+      --br-x: var(--s);
+    }
+    .intro .panel-text {
+      padding: 5.25rem calc(var(--s) + 1rem) 1.5rem 2rem;
+    }
+    .intro-art {
+      --tl-y: 44px;
+      --tr-y: 17px;
+      --tl-x: var(--s);
+      margin-left: calc(-1 * var(--s));
+    }
+    .intro-post {
+      --tl-y: 16px;
+    }
+  }
+  @media (min-width: 720px) and (max-width: 1199px) {
+    .tier-intro {
+      grid-template-columns: 1fr 1fr;
+    }
+    .intro {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 1199px) {
+    .tier-intro {
+      margin-top: calc(var(--gutter) - 72px);
+    }
+    .intro {
+      --tl-y: 72px;
+    }
+    .intro .panel-text {
+      padding-top: 6rem;
+    }
+    .intro-art .plate {
+      justify-content: flex-end;
+    }
+  }
+  @media (max-width: 719px) {
+    .intro-art {
+      --br-y: 26px;
+    }
+    .intro-post {
+      --tl-y: 26px;
+      margin-top: -26px;
+    }
+    .intro-post .panel-text {
+      padding: 2.75rem 1.25rem 1.25rem;
+    }
+    .tier-intro {
+      margin-top: calc(var(--gutter) - 28px);
+    }
+    .intro {
+      --tl-y: 28px;
+    }
+    .intro .panel-text {
+      padding: 3.25rem 1.25rem 1.5rem;
+    }
+  }
+
+  /* ── Home: the eyes ─────────────────────────────────────────────────── */
+  .eyes {
+    margin-top: calc(var(--gutter) * 2);
+    /* Not hidden: that would make this the scroller of its own view timeline. */
+    overflow: clip;
+    container-type: inline-size;
+  }
+  /* One framing at every width (docs/adr/0020): height, slant and picture all
+     grow with the strip, and a fixed share on top gives phones a closer look. */
+  .eyes-panel {
+    height: calc(15cqi + 40px);
+    margin-inline: calc(-2 * var(--frame));
+    --br-y: calc(1.9cqi + 14px);
+  }
+  .eyes-panel .plate {
+    align-items: center;
+  }
+  /* Centred on the pair of eyes: every file is. The width must match EYES. */
+  .eyes-panel .plate img {
+    width: calc(100% + 128px);
+  }
+
+  /* ── Projects ───────────────────────────────────────────────────────── */
+  .home-projects {
+    margin-top: 1.5rem;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-bottom: 1.25rem;
+  }
+  .featured {
+    --s: 28px;
+    display: grid;
+    gap: var(--gutter);
+  }
+  .project-panel {
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--frame) var(--frame);
+  }
+  .project-panel .plate {
+    bottom: auto;
+    border-bottom: var(--frame) solid var(--rule);
+  }
+  .project-label {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem 1.25rem;
+  }
+  .project-label > p {
+    max-width: 68ch;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  /* RepoStats' own class names. */
+  .cyber-muted {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    font-size: 0.9375rem;
+  }
+  /* Tiers of three: a full-width band, then two unequal panels. The second
+     tier mirrors the first. Print plates are never scaled, so no panel may show
+     more than 872x300 of its plate. */
+  @media (min-width: 720px) {
+    .featured {
+      grid-template-columns: repeat(12, 1fr);
+    }
+    .project-panel {
+      padding-top: 300px;
+    }
+    .project-panel .plate {
+      height: 300px;
+    }
+    .project-panel:nth-child(3n + 1) {
+      grid-column: 1 / -1;
+    }
+    .project-panel:nth-child(3n + 2) {
+      grid-column: span 7;
+      --br-x: var(--s);
+    }
+    .project-panel:nth-child(3n) {
+      grid-column: span 5;
+      margin-left: calc(-1 * var(--s));
+      --tl-x: var(--s);
+    }
+    .project-panel:nth-child(6n + 5) {
+      grid-column: span 5;
+      --br-x: 0px;
+      --tr-x: var(--s);
+    }
+    .project-panel:nth-child(6n) {
+      grid-column: span 7;
+      --tl-x: 0px;
+      --bl-x: var(--s);
+    }
+    .project-panel:nth-child(3n + 2) .project-label {
+      padding-right: calc(var(--s) + 1.25rem);
+    }
+    .project-panel:nth-child(3n) .project-label {
+      padding-left: calc(var(--s) + 1.25rem);
+    }
+  }
+  /* The band turns sideways, art beside text, before it outgrows its plate. */
+  @media screen and (min-width: 920px) {
+    .project-panel:nth-child(3n + 1) {
+      --art: 48%;
+      justify-content: center;
+      min-height: 300px;
+      padding: var(--frame) var(--frame) var(--frame) var(--art);
+    }
+    .project-panel:nth-child(3n + 1) .plate {
+      inset: 0 auto 0 0;
+      width: var(--art);
+      height: auto;
+      border: 0;
+      clip-path: polygon(0 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%);
+    }
+    .project-panel:nth-child(3n + 1) .plate::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--rule);
+      clip-path: polygon(
+        calc(100% - var(--frame)) 0,
+        100% 0,
+        calc(100% - var(--s)) 100%,
+        calc(100% - var(--s) - var(--frame)) 100%
+      );
+    }
+    .project-panel:nth-child(6n + 4) {
+      padding-inline: var(--frame) var(--art);
+    }
+    .project-panel:nth-child(6n + 4) .plate {
+      inset: 0 0 0 auto;
+      clip-path: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%);
+    }
+    .project-panel:nth-child(6n + 4) .plate::after {
+      clip-path: polygon(var(--s) 0, calc(var(--s) + var(--frame)) 0, var(--frame) 100%, 0 100%);
+    }
+  }
+  @media screen and (min-width: 1200px) {
+    .project-panel:nth-child(3n + 1) {
+      --art: 58%;
+    }
+  }
+  @media (max-width: 719px) {
+    .project-panel {
+      padding-top: 270px;
+    }
+    .project-panel .plate {
+      height: 270px;
+    }
+    .project-panel:nth-child(odd) {
+      --tr-y: 22px;
+    }
+    .project-panel:nth-child(even) {
+      --tl-y: 22px;
+    }
+    .project-label {
+      padding-inline: 1rem;
+    }
+  }
 }
 
-@keyframes rail-in {
+@layer components {
+  .section {
+    margin-top: 3.5rem;
+  }
+
+  /* ── Chapter openings ───────────────────────────────────────────────── */
+  .opener {
+    display: grid;
+  }
+  .opener-art {
+    height: 420px;
+    --br-y: 48px;
+  }
+  .opener-tall .opener-art {
+    height: 560px;
+  }
+  .opener-title {
+    --tr-x: 40px;
+    z-index: 1;
+    width: min(100% - 2.5rem, 45rem);
+    margin-top: -190px;
+    margin-left: 2.5rem;
+  }
+  .opener-title .panel-text {
+    padding: 1.75rem 4.5rem 1.75rem 2rem;
+    gap: 0.9rem;
+  }
+  .opener-title p {
+    max-width: 60ch;
+  }
+  .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.5rem;
+  }
+  @media (max-width: 719px) {
+    .opener-art {
+      height: 300px;
+      --br-y: 24px;
+    }
+    .opener-tall .opener-art {
+      height: 380px;
+    }
+    .opener-title {
+      --tr-x: 0px;
+      --tr-y: 20px;
+      width: auto;
+      margin-top: -56px;
+      margin-inline: 0.75rem 0;
+    }
+    .opener-title .panel-text {
+      padding: 1.5rem 1.25rem 1.25rem;
+    }
+  }
+
+  /* ── Project index ──────────────────────────────────────────────────── */
+  .project-index {
+    margin-top: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .project-index > li {
+    display: grid;
+    gap: 0.35rem 2rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .project-index h3 {
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .project-index p {
+    max-width: 72ch;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  @media (min-width: 900px) {
+    .project-index > li {
+      grid-template-columns: 20rem minmax(0, 1fr) 17rem;
+    }
+    .project-index .project-links {
+      align-content: start;
+    }
+  }
+
+  /* ── Blog ───────────────────────────────────────────────────────────── */
+  .library {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem 3.5rem;
+  }
+  .library-art {
+    height: 300px;
+    --br-y: 26px;
+  }
+  .library-art .plate {
+    align-items: flex-end;
+  }
+  .library-list header {
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+    padding-bottom: 2rem;
+  }
+  .tag-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+  .post-entry {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 68ch;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .post-entry h2 {
+    font-size: 1.75rem;
+    line-height: 1.25;
+  }
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+  @media (min-width: 720px) {
+    .library {
+      grid-template-columns: min(38%, 480px) minmax(0, 1fr);
+      align-items: start;
+    }
+    .library-art {
+      height: 600px;
+      --br-x: 60px;
+      --br-y: 0px;
+    }
+    .library-list {
+      padding-top: 2rem;
+    }
+  }
+
+  .post {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .post-head {
+    width: min(100%, 54rem);
+    --br-y: 28px;
+  }
+  .post-head .panel-text {
+    padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1.25rem, 5vw, 5.5rem) clamp(3.25rem, 6vw, 4.5rem);
+  }
+  .post-head h1 {
+    font-size: clamp(2rem, 1.6rem + 2vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .post-body,
+  .post-foot {
+    width: min(100%, 68ch);
+  }
+  .post-body {
+    margin-top: 2.5rem;
+  }
+  .post-foot {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── The last panel ─────────────────────────────────────────────────── */
+  .next-page {
+    position: relative;
+    display: grid;
+    margin-top: 5rem;
+  }
+  .next-page-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+  .next-page-link svg {
+    width: 0.6em;
+  }
+  /* The whole strip is the link. */
+  .next-page-link::after {
+    content: "";
+    position: absolute;
+    inset: 0 var(--margin);
+    z-index: 1;
+  }
+  .next-page-link:hover {
+    color: var(--pink);
+  }
+  .next-page-text .panel-text {
+    padding: 1.75rem 1.5rem 3rem;
+  }
+  .next-page-text {
+    --br-y: 26px;
+  }
+  .next-page-art {
+    --tl-y: 26px;
+    height: 170px;
+    margin-top: calc(var(--gutter) - 26px);
+  }
+  @media (min-width: 720px) {
+    .next-page {
+      --s: 60px;
+      /* 5 to 7, until the art panel would outgrow its 874px plate. */
+      grid-template-columns: 1fr min((100% - var(--gutter)) * 7 / 12, 822px);
+      gap: var(--gutter);
+    }
+    .next-page-text {
+      --br-x: var(--s);
+      --br-y: 0px;
+    }
+    .next-page-text .panel-text {
+      padding: 1.5rem 1.75rem;
+    }
+    .next-page-art {
+      --tl-x: var(--s);
+      --tl-y: 0px;
+      height: 230px;
+      margin: 0 0 0 calc(-1 * var(--s));
+    }
+  }
+
+  /* ── Contact ────────────────────────────────────────────────────────── */
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gutter);
+  }
+  .contact-text .panel-text {
+    gap: 1.25rem;
+    padding: 2.5rem 1.5rem 3rem;
+  }
+  .contact-text p {
+    max-width: 44ch;
+  }
+  .contact-email {
+    overflow-wrap: anywhere;
+    font-size: clamp(1.1rem, 0.6rem + 2.1vw, 1.75rem);
+  }
+  .contact-art {
+    height: 310px;
+  }
+  @media (max-width: 999px) {
+    .contact-text {
+      --br-y: 28px;
+    }
+    .contact-art {
+      --tl-y: 28px;
+      margin-top: -28px;
+    }
+  }
+  @media (min-width: 720px) {
+    .contact-art {
+      height: 474px;
+    }
+  }
+  @media (min-width: 1000px) {
+    .contact {
+      grid-template-columns: 1fr 1fr;
+      --s: 80px;
+    }
+    .contact-text {
+      --br-x: var(--s);
+    }
+    .contact-text .panel-text {
+      padding: 2.5rem calc(var(--s) + 1rem) 2.5rem 2.5rem;
+    }
+    .contact-art {
+      --tl-x: var(--s);
+      margin-left: calc(-1 * var(--s));
+    }
+  }
+}
+
+/* Everything inside `.prose` is unlayered: the typography plugin emits into the
+   utilities layer, which would win over a component rule. */
+/* ── Prose ──────────────────────────────────────────────────────────── */
+.prose {
+  --tw-prose-body: var(--text);
+  --tw-prose-headings: var(--text);
+  --tw-prose-links: var(--cyan);
+  --tw-prose-bold: var(--text);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-bullets: var(--pink);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: var(--text);
+  --tw-prose-quote-borders: var(--lavender);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-code: var(--text);
+  --tw-prose-pre-code: var(--text);
+  --tw-prose-pre-bg: var(--face);
+  --tw-prose-th-borders: var(--lavender);
+  --tw-prose-td-borders: var(--line);
+  max-width: none;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+/* About: short gothic headings in the left column, text in the right. */
+.sidehead > h2 {
+  margin: 0;
+  font-family: var(--font-grenze);
+  font-size: clamp(2rem, 1.7rem + 1vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1;
+  text-wrap: balance;
+}
+.sidehead > :not(h2, .career) {
+  max-width: 68ch;
+}
+.sidehead > h2:not(:first-child) {
+  margin-top: 3.5rem;
+}
+.sidehead > h2 + * {
+  margin-top: 1rem;
+}
+.sidehead > h3 {
+  margin-top: 2rem;
+}
+.sidehead > p + p {
+  margin-top: 0;
+}
+@media (min-width: 1000px) {
+  .sidehead {
+    display: grid;
+    grid-template-columns: minmax(12rem, 22rem) minmax(0, 1fr);
+    column-gap: 3rem;
+  }
+  .sidehead > * {
+    grid-column: 2;
+  }
+  .sidehead > h2 {
+    grid-column: 1;
+  }
+  .sidehead > h2 + * {
+    margin-top: 0;
+  }
+  .sidehead > h2:not(:first-child) + :not(.career) {
+    margin-top: 3.5rem;
+  }
+  .sidehead > .career {
+    grid-column: 1 / -1;
+    margin-top: 1.25rem;
+  }
+}
+
+.career-art {
+  height: 340px;
+  --br-y: 40px;
+}
+.chapters {
+  counter-reset: chapter;
+  display: grid;
+  gap: var(--gutter);
+  margin-top: calc(var(--gutter) - 40px);
+  --s: 32px;
+}
+.chapter {
+  counter-increment: chapter;
+  display: grid;
+}
+.chapter .panel-text {
+  align-content: start;
+  gap: 0.75rem;
+  padding: 3.25rem 1.5rem 1.5rem;
+}
+/* Plain type: blackletter hides acronyms like AI and DevSecOps. */
+.chapter h3 {
+  font-family: var(--font-zen);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.chapter h3::before {
+  font-family: var(--font-grenze);
+  font-weight: 500;
+  content: counter(chapter);
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--lavender);
+  font-size: 4rem;
+  line-height: 0.8;
+}
+.chapter-with-art {
+  padding-top: 200px;
+}
+.chapter-with-art .plate {
+  bottom: auto;
+  height: 200px;
+  border-bottom: var(--frame) solid var(--rule);
+}
+.chapter .chapter-with-art .panel-text {
+  padding-top: 1.25rem;
+}
+.chapter-text {
+  display: grid;
+  gap: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.chapter-text a {
+  color: var(--cyan);
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.25em;
+}
+.chapter-text a:hover {
+  color: var(--pink);
+}
+@media (min-width: 1000px) {
+  .chapters {
+    grid-template-columns: 1fr 1.45fr 1fr;
+  }
+  .chapter:nth-child(1) .panel {
+    --tl-y: 40px;
+    --tr-y: 28px;
+    --br-x: var(--s);
+  }
+  .chapter:nth-child(2) .panel {
+    --tl-x: var(--s);
+    --tl-y: 28px;
+    --tr-y: 11px;
+    --br-x: var(--s);
+    margin-left: calc(-1 * var(--s));
+  }
+  .chapter:nth-child(3) .panel {
+    --tl-x: var(--s);
+    --tl-y: 11px;
+    margin-left: calc(-1 * var(--s));
+  }
+  .chapter .panel-text {
+    padding: 4rem calc(var(--s) + 1rem) 1.5rem 1.75rem;
+  }
+  .chapter:nth-child(n + 2) .panel-text {
+    padding-left: calc(var(--s) + 1.5rem);
+  }
+  .chapter:nth-child(3) .panel-text {
+    padding-right: 1.5rem;
+  }
+}
+@media (max-width: 999px) {
+  .chapter:first-child .panel {
+    --tl-y: 40px;
+    --tr-y: 0px;
+  }
+  .chapter:first-child .panel-text {
+    padding-top: 4rem;
+  }
+  .chapter .panel-text {
+    padding-top: 1.75rem;
+  }
+}
+@media (max-width: 719px) {
+  .career-art {
+    height: 250px;
+  }
+}
+
+.skills {
+  display: grid;
+  gap: 0.9rem;
+}
+.skills dt {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.skills dd {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* Code, tables and quotes in posts. They outrank the plugin's `:where()` rules
+   without repeating its selectors. */
+.prose pre {
+  border: 2px solid var(--line);
+  border-radius: 0;
+}
+.prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: color-mix(in srgb, var(--lavender) 16%, transparent);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none;
+}
+[data-theme="comic"] .prose {
+  & pre {
+    border-color: var(--ink);
+  }
+  & :not(pre) > code {
+    background: color-mix(in srgb, var(--caption) 45%, var(--face));
+  }
+}
+.prose blockquote {
+  border-inline-start-width: 1px;
+  font-style: normal;
+}
+.prose table {
+  display: block;
+  overflow-x: auto;
+}
+.prose a:hover {
+  color: var(--pink);
+}
+
+/* ── Motion ───────────────────────────────────────────────────────────────
+   Three moments, all optional: Home's panels land on load, the eyes open on
+   scroll, a new edition is printed over the old one (press.css). Only transforms
+   and clip paths move, so everything is painted and readable from the first frame. */
+@property --tl-y {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --tr-y {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --bl-y {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --br-y {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@keyframes depth-arrive {
   from {
     opacity: 0;
-    transform: translateX(-0.5rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 
-/* Staggered entrance for the section-nav rail buttons; the per-item delay is
-   set inline. This is the page's single orchestrated entrance — sections are
-   just there. Neutralized under reduced-motion so the rail simply appears. */
-.rail-item {
-  animation: rail-in 0.4s ease-out both;
-}
+  .hero,
+  .tier-intro > * {
+    animation: panel-land 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .hero {
+    --from: -36px 0;
+  }
+  .tier-intro > * {
+    --from: 0 44px;
+    animation-delay: 0.08s;
+  }
+  .tier-intro > :nth-child(2) {
+    --from: 44px 30px;
+    animation-delay: 0.14s;
+  }
+  .tier-intro > :nth-child(3) {
+    --from: 70px 0;
+    animation-delay: 0.2s;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .rail-item {
-    animation: none;
+  @supports (animation-timeline: view()) {
+    .eyes-panel {
+      animation: eyes-open linear backwards;
+      animation-timeline: view();
+      /* Open by the time the whole strip is on screen. */
+      animation-range: entry 30% entry 100%;
+    }
   }
 }
 
-/* Same ring color as the shared buttons (--ui-ring-focus) so the whole site
-   focuses in one voice. Shown instantly — never transitioned. */
-.focus-ring:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 2px rgb(var(--base)),
-    0 0 0 4px var(--ui-ring-focus);
+@keyframes panel-land {
+  from {
+    translate: var(--from);
+  }
+}
+@keyframes eyes-open {
+  from {
+    --tl-y: 5.5cqi;
+    --tr-y: 3cqi;
+    --bl-y: 4cqi;
+    --br-y: calc(6cqi + 14px);
+  }
+}
+/* ── Touch ────────────────────────────────────────────────────────────────
+   44px targets for links that stand alone; links inside a sentence keep the
+   line's height. */
+@media (pointer: coarse) {
+  @layer components {
+    .link,
+    .post-link {
+      min-height: 2.75rem;
+    }
+    .post-link {
+      display: flex;
+      align-items: center;
+    }
+    .nav-link {
+      justify-content: center;
+      min-width: 2.75rem;
+    }
+  }
 }
 
-/* Map @tailwindcss/typography onto the theme tokens so prose follows the
-   light/dark palette without needing prose-invert. */
-.prose {
-  --tw-prose-body: rgb(var(--text) / 0.92);
-  --tw-prose-headings: rgb(var(--text));
-  --tw-prose-lead: rgb(var(--muted));
-  --tw-prose-links: var(--accent-cyan);
-  --tw-prose-bold: rgb(var(--text));
-  --tw-prose-counters: rgb(var(--muted));
-  --tw-prose-bullets: var(--accent-cyan);
-  --tw-prose-hr: rgb(var(--line));
-  --tw-prose-quotes: rgb(var(--muted));
-  --tw-prose-quote-borders: color-mix(in oklab, var(--accent-cyan) 50%, transparent);
-  --tw-prose-captions: rgb(var(--muted));
-  --tw-prose-code: rgb(var(--text));
-  --tw-prose-pre-code: rgb(var(--text));
-  --tw-prose-pre-bg: rgb(var(--surface));
-  --tw-prose-th-borders: rgb(var(--line));
-  --tw-prose-td-borders: rgb(var(--line) / 0.6);
+/* ── Reader settings ──────────────────────────────────────────────────── */
+@media (prefers-contrast: more) {
+  :root:root {
+    --muted: var(--text);
+    --line: var(--text);
+  }
+}
+@media (forced-colors: active) {
+  /* A transparent underline would be drawn in the text colour. */
+  .nav-link:not([aria-current]) {
+    text-decoration-line: none;
+  }
+  .hero-plate,
+  .hero-breakout {
+    forced-color-adjust: none;
+  }
+  .panel::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .panel::after {
+    forced-color-adjust: none;
+    background: Canvas;
+  }
 }
 
-.prose pre {
-  border: 1px solid rgb(var(--line) / 0.8);
+/* ── Paper ────────────────────────────────────────────────────────────────
+   Either edition prints as ink on white. Tuned for About: name, contact line,
+   career panels, skills. */
+@page {
+  margin: 14mm 14mm 16mm;
+  @bottom-right {
+    content: counter(page);
+    font-family: sans-serif;
+    font-size: 9pt;
+  }
+}
+@media print {
+  :root:root {
+    color-scheme: light;
+    --page: #fff;
+    --face: #fff;
+    --text: #000;
+    --muted: #333;
+    --line: #999;
+    --cyan: #000;
+    --pink: #000;
+    --lavender: #000;
+    --caption: #fff;
+    --gutter: 10px;
+    --margin: 0px;
+    --frame: 2px;
+  }
+  body {
+    font-size: 10pt;
+    line-height: 1.45;
+  }
+  .panel::before,
+  .panel::after {
+    print-color-adjust: exact;
+  }
+  .panel::before {
+    background: #000;
+  }
+  .skip-link,
+  .site-footer,
+  .site-nav,
+  .site-tools,
+  .hero,
+  .eyes,
+  .next-page,
+  .post-foot,
+  .actions,
+  .intro-art,
+  .opener-art,
+  .library-art,
+  .contact-art,
+  .career-art,
+  .project-panel > .panel-art,
+  .chapter .panel-art {
+    display: none;
+  }
+  .hero + .tier-intro,
+  .chapters {
+    margin-top: 0;
+  }
+  .panel {
+    --tl-x: 0px !important;
+    --tl-y: 0px !important;
+    --tr-x: 0px !important;
+    --tr-y: 0px !important;
+    --br-x: 0px !important;
+    --br-y: 0px !important;
+    --bl-x: 0px !important;
+    --bl-y: 0px !important;
+    margin: 0 !important;
+    break-inside: avoid;
+  }
+  .panel::after {
+    content: "" !important;
+  }
+  .panel-text,
+  .panel .panel-text.panel-text,
+  .project-label.project-label.project-label {
+    padding: 0.9rem 1.1rem;
+  }
+  .opener-title {
+    width: auto;
+  }
+  .project-panel,
+  .chapter-with-art {
+    padding-top: 0;
+  }
+  .prose {
+    font-size: 10pt;
+    line-height: 1.5;
+  }
+  .sidehead > h2:not(:first-child),
+  .section {
+    margin-top: 1.5rem;
+  }
+  h1,
+  h2,
+  h3,
+  .skills dt {
+    break-after: avoid;
+  }
+  .chapters,
+  .tier-intro {
+    grid-template-columns: 1fr;
+  }
+  .sidehead > :not(h2, .career),
+  .post-body,
+  .project-index p,
+  .opener-title p {
+    width: auto;
+    max-width: none;
+  }
+  .project-index > li,
+  .prose li,
+  .prose pre {
+    break-inside: avoid;
+  }
+  .prose :is(a[href*="doi.org"], a[href*="arxiv.org"])::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
 }

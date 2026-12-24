@@ -1,36 +1,25 @@
-"use client";
+import "server-only";
 
-import { useQuery } from "@tanstack/react-query";
 import { LuCode, LuHistory, LuStar } from "react-icons/lu";
-import { githubReposQuery } from "@/lib/github";
+import { getPublicRepos } from "@/lib/github";
 import { htmlLang, type Locale } from "@/lib/locale";
 
 const ICON = "h-3.5 w-3.5 shrink-0";
 
-const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-  ["year", 365 * 24 * 3600],
-  ["month", 30 * 24 * 3600],
-  ["week", 7 * 24 * 3600],
-  ["day", 24 * 3600],
-  ["hour", 3600],
-  ["minute", 60],
-];
-
-function relativeTime(iso: string, locale: Locale): string {
-  const seconds = (Date.parse(iso) - Date.now()) / 1000;
-  const format = new Intl.RelativeTimeFormat(htmlLang[locale], { numeric: "auto" });
-  for (const [unit, size] of UNITS) {
-    if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
-  }
-  return format.format(0, "minute");
+// An absolute month: "3 days ago" would be wrong soon after the build.
+function monthAndYear(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(htmlLang[locale], {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(iso));
 }
 
 /**
- * Live stars, language and last push for one repo. Renders client-side only;
- * while loading or if GitHub is unreachable it keeps an empty row of the same
- * height, so the card never shifts and an outage degrades silently.
+ * Stars, language and last push for one repo, as of the build (ADR 0013).
+ * Renders nothing when GitHub was unreachable or doesn't list the repo.
  */
-export function RepoStats({
+export async function RepoStats({
   repo,
   locale,
   labels,
@@ -39,32 +28,27 @@ export function RepoStats({
   locale: Locale;
   labels: { stars: string; updated: string };
 }) {
-  const { data } = useQuery({
-    ...githubReposQuery(),
-    select: (repos) => repos.find((r) => r.name === repo) ?? null,
-  });
+  const data = (await getPublicRepos())?.find((r) => r.name === repo);
+  if (!data) return null;
 
   return (
     <div className="cyber-muted flex min-h-5 flex-wrap items-center gap-x-4 gap-y-1 text-ui-xs">
-      {data && (
-        <>
-          <span className="inline-flex items-center gap-1">
-            <LuStar aria-hidden className={ICON} />
-            {data.stargazers_count}
-            <span className="sr-only">{labels.stars}</span>
-          </span>
-          {data.language && (
-            <span className="inline-flex items-center gap-1">
-              <LuCode aria-hidden className={ICON} />
-              {data.language}
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1">
-            <LuHistory aria-hidden className={ICON} />
-            {labels.updated} {relativeTime(data.pushed_at, locale)}
-          </span>
-        </>
+      <span className="inline-flex items-center gap-1">
+        <LuStar aria-hidden className={ICON} />
+        {data.stargazers_count}
+        <span className="sr-only">{labels.stars}</span>
+      </span>
+      {data.language && (
+        <span className="inline-flex items-center gap-1">
+          <LuCode aria-hidden className={ICON} />
+          {data.language}
+        </span>
       )}
+      <span className="inline-flex items-center gap-1">
+        <LuHistory aria-hidden className={ICON} />
+        {labels.updated}{" "}
+        <time dateTime={data.pushed_at.slice(0, 7)}>{monthAndYear(data.pushed_at, locale)}</time>
+      </span>
     </div>
   );
 }
