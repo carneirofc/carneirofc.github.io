@@ -4,7 +4,7 @@ import { z } from "zod";
 
 const MEDIA_RE = /\.(jpe?g|png|webp|heic|heif|tiff?|gif|mp4|mov|m4v|mkv|avi|webm)$/i;
 
-const TAG_ARGS = [
+const PRIVACY_TAG_ARGS = [
   "-GPS*",
   "-Make",
   "-Model",
@@ -30,7 +30,7 @@ if (files.length === 0) {
 
 let output;
 try {
-  output = execFileSync("exiftool", ["-json", "-q", ...TAG_ARGS, ...files], {
+  output = execFileSync("exiftool", ["-json", "-q", ...PRIVACY_TAG_ARGS, ...files], {
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
   });

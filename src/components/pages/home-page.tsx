@@ -76,7 +76,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <LuArrowRight aria-hidden className="leads-on" />
           </Link>
         </div>
-        <FeaturedProjects locale={locale} heading="h3" limit={3} />
+        <FeaturedProjects locale={locale} heading="h3" tiers={1} />
       </section>
     </>
   );

@@ -24,7 +24,8 @@ export const localizedPathSchema = z.object({ locale: localeSchema, path: z.stri
 export type LocalizedPath = z.infer<typeof localizedPathSchema>;
 
 export function alternatePath(pathname: string): LocalizedPath {
-  if (pathname.startsWith("/_not-found")) return { locale: "pt-br", path: "/pt-br/" };
+  const isNotFoundPage = pathname.startsWith("/_not-found");
+  if (isNotFoundPage) return { locale: "pt-br", path: "/pt-br/" };
   if (pathname === "/pt-br" || pathname.startsWith("/pt-br/")) {
     return { locale: "en", path: pathname.replace(/^\/pt-br/, "") || "/" };
   }

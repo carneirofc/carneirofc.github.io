@@ -13,11 +13,11 @@ const alternates = (path: string) => ({
   ),
 });
 
-const newest = (posts: Post[]) => posts[0]?.date;
+const newestPostDate = (posts: Post[]) => posts[0]?.date;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = locales.flatMap((locale) => {
-    const latest = newest(getAllPosts(locale));
+    const latest = newestPostDate(getAllPosts(locale));
     return [
       { route: "/", lastModified: latest },
       { route: "/about/" },
@@ -42,7 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const tagRoutes: MetadataRoute.Sitemap = locales.flatMap((locale) =>
     getAllTags(locale).map(({ tag }) => ({
       url: absolute(localePath(locale, `/blog/tags/${tag}/`)),
-      lastModified: newest(getPostsByTag(locale, tag)),
+      lastModified: newestPostDate(getPostsByTag(locale, tag)),
     })),
   );
 

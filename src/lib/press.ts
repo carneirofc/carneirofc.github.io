@@ -5,9 +5,9 @@ const PICTURE = {
   dark: ".edition-night",
   comic: ".edition-comic",
 };
-const PLATES = { light: 2, dark: 2, comic: 3 };
-const STAGGER = 220;
-const PAGE = 700;
+const PLATES_PER_GESTURE = { light: 2, dark: 2, comic: 3 };
+const MAX_STAGGER_MS = 220;
+const GESTURE_WINDOW_MS = 700;
 
 let presses = 0;
 let pressedAt = -Infinity;
@@ -15,12 +15,16 @@ const running = new Set<() => void>();
 
 const isLoaded = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 const load = (src: string) => Object.assign(new Image(), { src }).decode();
-const decode = (img: HTMLImageElement) =>
+const decodeEvenIfFileSwaps = (img: HTMLImageElement) =>
   img.decode().catch(async () => {
     if (isLoaded(img)) return;
     await new Promise((done) => img.addEventListener("load", done, { once: true }));
   });
+const settleStyles = () => void document.body.offsetWidth;
 const fileOf = (image: string) => /url\("([^"]+)"/.exec(image)?.[1] ?? "";
+
+const loadedOrReplacedByBrowser = (images: string[]) =>
+  Promise.allSettled(images.map((image) => load(fileOf(image))));
 
 export function changePlates(
   next: Edition,
@@ -33,7 +37,8 @@ export function changePlates(
 
   const plates = [...document.querySelectorAll<HTMLElement>(".plate, .overplate")];
   for (const plate of plates) {
-    if (plate.querySelector(":scope > .held")) continue;
+    const isStillWaitingForArt = plate.querySelector(":scope > .held") !== null;
+    if (isStillWaitingForArt) continue;
     const old = [...plate.querySelectorAll<HTMLImageElement>(":scope > picture img")].find(
       (img) => img.offsetWidth > 0,
     );
@@ -45,7 +50,7 @@ export function changePlates(
   const { classList } = document.documentElement;
   classList.add("recolouring");
   commit();
-  void document.body.offsetWidth;
+  settleStyles();
   classList.remove("recolouring");
 
   for (const plate of plates) {
@@ -54,7 +59,13 @@ export function changePlates(
     const release = () => held?.classList.remove("held");
     if (!img || !held || held.contains(img)) release();
     else {
-      void print([plate], decode(img), () => [`url("${img.currentSrc}")`], release, img);
+      void print(
+        [plate],
+        decodeEvenIfFileSwaps(img),
+        () => [`url("${img.currentSrc}")`],
+        release,
+        img,
+      );
     }
   }
 
@@ -65,12 +76,7 @@ export function changePlates(
   const heroPlace = `${backgroundPosition} / ${backgroundSize}`;
   if (hero.length > 0 && images[0] !== pins[0]) {
     hero.forEach((layer, i) => (layer.style.backgroundImage = pins[i] ?? ""));
-    void print(
-      hero,
-      Promise.allSettled(images.map((image) => load(fileOf(image)))),
-      () => images,
-      release,
-    );
+    void print(hero, loadedOrReplacedByBrowser(images), () => images, release);
   }
 
   async function print(
@@ -81,42 +87,45 @@ export function changePlates(
     img?: HTMLImageElement,
   ) {
     await decoded;
-    if (press !== presses) return;
+    const isSuperseded = press !== presses;
+    if (isSuperseded) return;
     const boxes = hosts.map((host) => host.getBoundingClientRect());
     const [box] = boxes;
     if (!box) return;
     const late = performance.now() - pressed;
-    if (box.bottom < 0 || box.top > innerHeight || late > PAGE) return release();
+    if (box.bottom < 0 || box.top > innerHeight || late > GESTURE_WINDOW_MS) return release();
 
     const far = Math.hypot(
       Math.max(box.left - origin.x, 0, origin.x - box.right),
       Math.max(box.top - origin.y, 0, origin.y - box.bottom),
     );
-    const delay = Math.min(far / Math.hypot(innerWidth, innerHeight), 1) * STAGGER - late;
-    let bare: Animation | undefined;
+    const delay = Math.min(far / Math.hypot(innerWidth, innerHeight), 1) * MAX_STAGGER_MS - late;
+    const [, oldCutOut] = hosts;
+    let hiddenOnceCovered: Animation | undefined;
     const moving = lay({
       hosts,
       img,
       look: `to-${next}`,
-      plates: PLATES[next],
+      plates: PLATES_PER_GESTURE[next],
       images: images(),
       place: heroPlace,
       delay: Math.max(delay, 0),
       release: () => {
         release();
-        bare?.cancel();
+        hiddenOnceCovered?.cancel();
       },
     });
     if (moving) {
-      bare = hosts[1]?.animate(
+      hiddenOnceCovered = oldCutOut?.animate(
         { backgroundImage: ["none", "none"] },
-        { delay: Math.max(delay, 0) + 200, duration: PAGE },
+        { delay: Math.max(delay, 0) + 200, duration: GESTURE_WINDOW_MS },
       );
     }
   }
 }
 
-export const isPressing = () => running.size > 0 || performance.now() - pressedAt < 2 * PAGE;
+export const isPressing = () =>
+  running.size > 0 || performance.now() - pressedAt < 2 * GESTURE_WINDOW_MS;
 
 function lay({
   hosts,
@@ -165,8 +174,11 @@ function lay({
     release();
     for (const sheet of sheets) sheet.remove();
   };
+  const endUnlessEnded = () => {
+    if (running.has(end)) end();
+  };
   running.add(end);
   const moves = sheets.flatMap((sheet) => sheet.getAnimations({ subtree: true }));
-  Promise.all(moves.map((move) => move.finished)).then(end, () => running.has(end) && end());
+  Promise.all(moves.map((move) => move.finished)).then(end, endUnlessEnded);
   return moves.length > 0;
 }

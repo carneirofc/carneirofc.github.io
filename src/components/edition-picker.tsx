@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import { LuBlend, LuMoon, LuNewspaper } from "react-icons/lu";
 import { heroFiles } from "@/lib/hero-art";
 import { changePlates } from "@/lib/press";
@@ -12,12 +12,18 @@ const LOOK = {
   comic: { icon: LuBlend, plate: ".edition-comic img" },
 } as const;
 
+const NOT_RESTORED_ON_RELOAD = "off";
+
+function loadWhileHidden(img: HTMLImageElement) {
+  img.loading = "eager";
+}
+
 function warmUp(edition: Edition) {
   for (const plate of document.querySelectorAll(".plate")) {
     const box = plate.getBoundingClientRect();
     if (box.bottom < 0 || box.top > window.innerHeight) continue;
     const img = plate.querySelector<HTMLImageElement>(LOOK[edition].plate);
-    if (img) img.loading = "eager";
+    if (img) loadWhileHidden(img);
   }
   if (document.querySelector(".hero")) {
     for (const src of heroFiles(edition)) new Image().src = src;
@@ -31,6 +37,14 @@ function choose(edition: Edition, option: HTMLElement) {
     document.documentElement.dataset.theme = edition;
   });
   document.cookie = THEME_COOKIE + "=" + edition + THEME_COOKIE_ATTRIBUTES;
+}
+
+function keepHeldArrowFromFlashingThePage(event: KeyboardEvent) {
+  if (event.repeat && event.key.startsWith("Arrow")) event.preventDefault();
+}
+
+function chooseOnEnter(event: KeyboardEvent<HTMLInputElement>) {
+  if (event.key === "Enter") event.currentTarget.click();
 }
 
 export function EditionPicker({
@@ -54,11 +68,11 @@ export function EditionPicker({
               name="edition"
               value={edition}
               aria-label={options[edition].label}
-              autoComplete="off"
+              autoComplete={NOT_RESTORED_ON_RELOAD}
               onChange={(event) => choose(edition, event.currentTarget)}
               onKeyDown={(event) => {
-                if (event.repeat && event.key.startsWith("Arrow")) event.preventDefault();
-                if (event.key === "Enter") event.currentTarget.click();
+                keepHeldArrowFromFlashingThePage(event);
+                chooseOnEnter(event);
               }}
               onPointerEnter={() => warmUp(edition)}
               onFocus={() => warmUp(edition)}

@@ -3,14 +3,16 @@ import { isPressing } from "@/lib/press";
 import { themeSchema } from "@/lib/theme";
 
 const TIMING = {
-  every: 9_000,
-  keep: 14_000,
-  resume: 4_000,
-  look: 250,
+  changeEveryMs: 9_000,
+  keepAtLeastMs: 14_000,
+  resumeAfterMs: 4_000,
+  lookEveryMs: 250,
 };
-const IN_VIEW = 0.6;
-const PULL = 6;
-const FAR = 0.3;
+const MIN_SHARE_IN_VIEW = 0.6;
+const PULL_STARTS_AFTER_PX = 6;
+const SHARE_THAT_TURNS = 0.3;
+
+const HEARD_WITHOUT_BUBBLING = { capture: true };
 
 const connectionSchema = z.object({
   connection: z.object({ saveData: z.boolean().optional(), effectiveType: z.string().optional() }),
@@ -47,9 +49,11 @@ type Place = {
   seam: HTMLElement;
   handle: HTMLButtonElement;
   isTurned: boolean;
-  isTheirs: boolean;
+  isTurnedByVisitor: boolean;
   since: number | undefined;
 };
+
+type Pointer = { x: number; y: number } | "not seen yet" | "gone";
 
 type Turn = { place: Place; due: number };
 
@@ -74,7 +78,7 @@ function addPlace(plate: HTMLElement, label: string): Place {
     seam,
     handle,
     isTurned: false,
-    isTheirs: false,
+    isTurnedByVisitor: false,
     since: undefined,
   };
 }
@@ -85,7 +89,7 @@ function remove({ plate, over, seam, handle }: Place) {
   plate.style.removeProperty("--g");
 }
 
-function fill({ plate, over }: Place) {
+function addSecondPicture({ plate, over }: Place) {
   const [from, to] = plate.dataset.pictures?.split(" ") ?? [];
   if (over.childElementCount > 0 || !from || !to) return;
   for (const first of plate.querySelectorAll(":scope > picture")) {
@@ -103,6 +107,17 @@ const isReady = (place: Place) => {
   const img = shown(place);
   return !!img && img.complete && img.naturalWidth > 0;
 };
+
+function unleanedOffset(plate: HTMLElement, panel: Element): { left: number; top: number } {
+  let [left, top] = [0, 0];
+  let box: Element | null = plate;
+  while (box instanceof HTMLElement && box !== panel) {
+    left += box.offsetLeft;
+    top += box.offsetTop;
+    box = box.offsetParent;
+  }
+  return { left, top };
+}
 
 function turnTo(place: Place, isTurned: boolean) {
   place.isTurned = isTurned;
@@ -123,19 +138,19 @@ export function turnPictures(label: string): () => void {
   let changed = performance.now();
   let turn: Turn | undefined;
 
-  let pointer: { x: number; y: number } | null | undefined;
+  let pointer: Pointer = "not seen yet";
   const listening = new AbortController();
   const { signal } = listening;
   const options = { signal, passive: true, capture: true };
   const at = (event: PointerEvent) => (pointer = { x: event.clientX, y: event.clientY });
   addEventListener("pointermove", at, options);
   addEventListener("pointerdown", at, options);
-  const lifted = (event: PointerEvent) => event.pointerType === "touch" && (pointer = null);
+  const lifted = (event: PointerEvent) => event.pointerType === "touch" && (pointer = "gone");
   addEventListener("pointerup", lifted, options);
   addEventListener("pointercancel", lifted, options);
-  document.documentElement.addEventListener("pointerleave", () => (pointer = null), { signal });
+  document.documentElement.addEventListener("pointerleave", () => (pointer = "gone"), { signal });
 
-  function announce(coming: Turn | undefined) {
+  function countDownTo(coming: Turn | undefined) {
     if (coming?.place === turn?.place && Math.abs((coming?.due ?? 0) - (turn?.due ?? 0)) < 50) {
       return;
     }
@@ -149,8 +164,8 @@ export function turnPictures(label: string): () => void {
 
   function isInUse({ panel }: Place): boolean {
     if (panel.matches(":focus-within")) return true;
-    if (pointer === undefined) return panel.matches(":hover");
-    if (pointer === null) return false;
+    if (pointer === "not seen yet") return panel.matches(":hover");
+    if (pointer === "gone") return false;
     const box = panel.getBoundingClientRect();
     const { x, y } = pointer;
     return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
@@ -159,41 +174,43 @@ export function turnPictures(label: string): () => void {
   function isInView({ plate }: Place): boolean {
     const box = plate.getBoundingClientRect();
     const seen = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
-    return seen > 0 && seen >= IN_VIEW * Math.min(box.height, innerHeight);
+    return seen > 0 && seen >= MIN_SHARE_IN_VIEW * Math.min(box.height, innerHeight);
   }
 
   function look() {
     const now = performance.now();
     for (const place of places) place.since = isInView(place) ? (place.since ?? now) : undefined;
     if (isQuiet()) {
-      changed = Math.max(changed, now - TIMING.every + TIMING.resume);
-      announce(undefined);
+      changed = Math.max(changed, now - TIMING.changeEveryMs + TIMING.resumeAfterMs);
+      countDownTo(undefined);
       return;
     }
     if (turn && now >= turn.due && isReady(turn.place) && !isInUse(turn.place)) {
       const { place } = turn;
-      announce(undefined);
+      countDownTo(undefined);
       turnTo(place, !place.isTurned);
       changed = place.since = now;
     }
     const waiting = places.filter(
-      (place) => !place.isTheirs && place.since !== undefined && isReady(place) && !isInUse(place),
+      (place) =>
+        !place.isTurnedByVisitor && place.since !== undefined && isReady(place) && !isInUse(place),
     );
     const [longest] = waiting
       .map((place) => ({ place, order: (place.since ?? now) + Math.random() * 1_000 }))
       .sort((a, b) => a.order - b.order);
-    const place = turn && waiting.includes(turn.place) ? turn.place : longest?.place;
-    announce(
+    const announced = waiting.find((place) => place === turn?.place);
+    const place = announced ?? longest?.place;
+    countDownTo(
       place && {
         place,
-        due: Math.max(changed + TIMING.every, (place.since ?? now) + TIMING.keep),
+        due: Math.max(changed + TIMING.changeEveryMs, (place.since ?? now) + TIMING.keepAtLeastMs),
       },
     );
   }
 
   function take(place: Place) {
-    place.isTheirs = true;
-    if (turn?.place === place) announce(undefined);
+    place.isTurnedByVisitor = true;
+    if (turn?.place === place) countDownTo(undefined);
     changed = performance.now();
   }
 
@@ -204,7 +221,7 @@ export function turnPictures(label: string): () => void {
 
     const pull = (event: PointerEvent) => {
       if (start === undefined) return;
-      if (!wasPulled && Math.abs(event.clientX - start) < PULL) return;
+      if (!wasPulled && Math.abs(event.clientX - start) < PULL_STARTS_AFTER_PX) return;
       if (!wasPulled) take(place);
       wasPulled = true;
       const box = plate.getBoundingClientRect();
@@ -219,7 +236,10 @@ export function turnPictures(label: string): () => void {
         const box = plate.getBoundingClientRect();
         const share = (event.clientX - box.left) / box.width;
         const isTurned = event.type === "pointercancel" ? place.isTurned : undefined;
-        turnTo(place, isTurned ?? (place.isTurned ? share < FAR : share < 1 - FAR));
+        turnTo(
+          place,
+          isTurned ?? (place.isTurned ? share < SHARE_THAT_TURNS : share < 1 - SHARE_THAT_TURNS),
+        );
       }
       start = undefined;
     };
@@ -239,7 +259,8 @@ export function turnPictures(label: string): () => void {
     handle.addEventListener(
       "click",
       (event) => {
-        if (wasPulled && event.detail > 0) return;
+        const isFromKeyboard = event.detail === 0;
+        if (wasPulled && !isFromKeyboard) return;
         take(place);
         turnTo(place, !place.isTurned);
       },
@@ -259,13 +280,7 @@ export function turnPictures(label: string): () => void {
 
   const measured = new ResizeObserver(() => {
     for (const { plate, handle, panel } of places) {
-      let [left, top] = [0, 0];
-      let box: Element | null = plate;
-      while (box instanceof HTMLElement && box !== panel) {
-        left += box.offsetLeft;
-        top += box.offsetTop;
-        box = box.offsetParent;
-      }
+      const { left, top } = unleanedOffset(plate, panel);
       Object.assign(handle.style, {
         left: `${left}px`,
         top: `${top}px`,
@@ -279,23 +294,23 @@ export function turnPictures(label: string): () => void {
     const { plate, over, handle } = place;
     if (isSavingData()) {
       for (const name of ["pointerenter", "focus"]) {
-        handle.addEventListener(name, () => fill(place), { signal, once: true });
+        handle.addEventListener(name, () => addSecondPicture(place), { signal, once: true });
       }
-    } else fill(place);
+    } else addSecondPicture(place);
     over.addEventListener(
       "error",
       () => {
-        if (turn?.place === place) announce(undefined);
+        if (turn?.place === place) countDownTo(undefined);
         remove(place);
         places = places.filter((other) => other !== place);
       },
-      { signal, capture: true },
+      { signal, ...HEARD_WITHOUT_BUBBLING },
     );
     answer(place);
     measured.observe(plate);
   }
 
-  const timer = setInterval(look, TIMING.look);
+  const timer = setInterval(look, TIMING.lookEveryMs);
   return () => {
     clearInterval(timer);
     listening.abort();

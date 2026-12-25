@@ -48,11 +48,18 @@ test("the policy is strict", () => {
   assert.deepEqual(directive(html, "default-src"), ["'none'"]);
   assert.deepEqual(directive(html, "base-uri"), ["'none'"]);
   assert.deepEqual(directive(html, "form-action"), ["'none'"]);
-  assert.deepEqual(directive(html, "connect-src"), ["'self'"]);
-  assert.deepEqual(directive(html, "font-src"), ["'self'"]);
-  assert.deepEqual(directive(html, "style-src"), ["'self'", "'unsafe-inline'"]);
   assert.ok(!directive(html, "script-src").some((source) => source.startsWith("'unsafe")));
   assert.match(html, /<meta name="referrer" content="strict-origin-when-cross-origin"\/>/);
+});
+
+test("lets Next fetch the RSC payloads of linked pages", () => {
+  assert.deepEqual(directive(applyCsp(page("")), "connect-src"), ["'self'"]);
+});
+
+test("allows inline style attributes, but no Google Fonts files or stylesheet", () => {
+  const html = applyCsp(page(""));
+  assert.deepEqual(directive(html, "font-src"), ["'self'"]);
+  assert.deepEqual(directive(html, "style-src"), ["'self'", "'unsafe-inline'"]);
 });
 
 test("goes after a leading charset, otherwise first in <head>", () => {

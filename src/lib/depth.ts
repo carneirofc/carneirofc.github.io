@@ -1,15 +1,16 @@
 import type { DepthScene } from "@/lib/depth-art";
 
-const EDITIONS: Record<string, readonly [name: string, ext: string]> = {
+const EDITION_FILES: Record<string, readonly [name: string, ext: string]> = {
   dark: ["night", "avif"],
   light: ["print", "webp"],
 };
 const STILL = "(prefers-reduced-motion: reduce), (forced-colors: active)";
-const SPRING = 4.2;
-const ARRIVAL = 6500;
+const CRITICALLY_DAMPED_SPRING = 4.2;
+const ARRIVAL_MS = 6500;
 const INK = "#0b0910";
+const SOFT_RIM_COATS = [0.65, 0.5, 0.35];
 
-const scatter = (i: number) => Math.abs(Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1;
+const repeatableScatter = (i: number) => Math.abs(Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1;
 
 function weather(near: boolean, night: boolean) {
   const canvas = document.createElement("canvas");
@@ -36,14 +37,14 @@ function weather(near: boolean, night: boolean) {
     for (let i = 0; i < count; i++) {
       const n = i * 5 + (near ? 500 : 0);
       const ember = i % 4 === 3;
-      const pace = (near ? 58 : 32) * (0.7 + 0.6 * scatter(n));
+      const pace = (near ? 58 : 32) * (0.7 + 0.6 * repeatableScatter(n));
       const run = height + 60;
-      const fallen = (seconds * pace + scatter(n + 1) * run) % run;
-      const lap = Math.floor((seconds * pace + scatter(n + 1) * run) / run);
+      const fallen = (seconds * pace + repeatableScatter(n + 1) * run) % run;
+      const lap = Math.floor((seconds * pace + repeatableScatter(n + 1) * run) / run);
       const sway = 14 * Math.sin(seconds * 0.6 + i * 2.1);
-      const x = scatter(n + 2 + lap * 0.37) * (width + 200) - 200 + fallen * 0.42 + sway;
+      const x = repeatableScatter(n + 2 + lap * 0.37) * (width + 200) - 200 + fallen * 0.42 + sway;
       const y = ember ? height + 30 - fallen : fallen - 30;
-      const grain = bulk * (0.7 + 0.7 * scatter(n + 3));
+      const grain = bulk * (0.7 + 0.7 * repeatableScatter(n + 3));
       const wide = grain * 3;
       const long = grain * (ember ? 3 : 7);
       pen.setTransform(scale, 0, 0, scale, (x + left) * scale, (y + top) * scale);
@@ -59,7 +60,7 @@ function weather(near: boolean, night: boolean) {
         flake(wide / 2.4, wide / 2.4);
       } else {
         pen.fillStyle = `rgb(178 196 212 / ${near ? 0.15 : 0.22})`;
-        for (const coat of [0.65, 0.5, 0.35]) flake(wide * coat, long * coat);
+        for (const coat of SOFT_RIM_COATS) flake(wide * coat, long * coat);
       }
     }
   }
@@ -74,30 +75,30 @@ export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
   let layers: { el: HTMLElement; depth: number; move: string }[] = [];
   let air: ReturnType<typeof weather>[] = [];
   let shown = "";
-  let load = 0;
+  let latestLoad = 0;
   let onScreen = false;
   let travel = 0;
-  let snap = 1;
+  let stepsPerCssPx = 1;
   let frame = 0;
   let last = 0;
-  let born = 0;
+  let arrivedAt = 0;
   const pointer = { x: 0, y: 0 };
   const eye = { x: 0, y: 0, vx: 0, vy: 0 };
 
   function step(now: number) {
     const dt = Math.min(now - last, 40) / 1000;
     last = now;
-    const arriving = Math.min((now - born) / ARRIVAL, 1);
+    const arriving = Math.min((now - arrivedAt) / ARRIVAL_MS, 1);
     const drift = 0.75 * Math.sin(Math.PI * arriving) ** 2;
     const box = root.getBoundingClientRect();
     const scrolled = Math.min(Math.max(-box.top / box.height, 0), 1);
     const dx = Math.max(-1, Math.min(1, pointer.x - drift + 0.5 * scrolled)) - eye.x;
     const dy = 0.4 * pointer.y + scrolled - eye.y;
-    eye.vx += (dx * SPRING - 2 * eye.vx) * SPRING * dt;
-    eye.vy += (dy * SPRING - 2 * eye.vy) * SPRING * dt;
+    eye.vx += (dx * CRITICALLY_DAMPED_SPRING - 2 * eye.vx) * CRITICALLY_DAMPED_SPRING * dt;
+    eye.vy += (dy * CRITICALLY_DAMPED_SPRING - 2 * eye.vy) * CRITICALLY_DAMPED_SPRING * dt;
     eye.x += eye.vx * dt;
     eye.y += eye.vy * dt;
-    const place = (v: number) => Math.round(v * snap) / snap;
+    const place = (v: number) => Math.round(v * stepsPerCssPx) / stepsPerCssPx;
     for (const layer of layers) {
       const reach = -layer.depth * travel;
       const move = `translate3d(${place(eye.x * reach)}px,${place(eye.y * reach)}px,0)`;
@@ -114,13 +115,17 @@ export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
     frame = onScreen && layers.length > 0 ? requestAnimationFrame(step) : 0;
   }
 
+  function abandonPendingLoad() {
+    latestLoad++;
+  }
+
   function clear() {
     cancelAnimationFrame(frame);
     frame = 0;
     layers = [];
     air = [];
     shown = "";
-    load++;
+    abandonPendingLoad();
     delete root.dataset.live;
     for (const plane of [behind, front, before]) plane?.replaceChildren();
   }
@@ -135,9 +140,9 @@ export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
     clear();
     if (!crop?.boxes || !onScreen) return;
     shown = wanted;
-    const current = load;
+    const current = latestLoad;
     const { boxes, suffix } = crop;
-    const [edition, ext] = EDITIONS[theme] ?? [theme, "webp"];
+    const [edition, ext] = EDITION_FILES[theme] ?? [theme, "webp"];
     const cuts = scene.layers.map((layer, i) => {
       const img = new Image();
       const [left, top, width, height] = boxes[i];
@@ -152,16 +157,16 @@ export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
     } catch {
       return;
     }
-    if (load !== current) return;
+    if (latestLoad !== current) return;
     for (const cut of cuts) (cut.front ? front : behind).append(cut.el);
     air = [weather(false, theme === "dark"), weather(true, theme === "dark")];
     behind.append(air[0].canvas);
     before.append(air[1].canvas);
     layers = cuts;
     travel = crop.travel;
-    snap = theme === "dark" ? 50 : window.devicePixelRatio;
+    stepsPerCssPx = theme === "dark" ? 50 : window.devicePixelRatio;
     eye.x = eye.y = eye.vx = eye.vy = 0;
-    born ||= performance.now();
+    arrivedAt ||= performance.now();
     root.dataset.live = "";
     wake();
   }

@@ -29,19 +29,21 @@ export function ProjectLinks({ project, locale }: { project: ProjectEntry; local
   );
 }
 
+const PROJECTS_PER_TIER = 3;
+
 export function FeaturedProjects({
   locale,
   heading,
-  limit,
+  tiers,
 }: {
   locale: Locale;
   heading: "h2" | "h3";
-  limit?: number;
+  tiers?: number;
 }) {
   const Heading = heading;
   const { entries } = getDictionary(locale).projects;
   const featured = Object.entries(ART.projects)
-    .slice(0, limit)
+    .slice(0, tiers && tiers * PROJECTS_PER_TIER)
     .map(([name, place]) => {
       const project = entries.find((entry) => entry.name === name);
       if (!project) throw new Error(`art.ts features "${name}", which i18n.ts does not list`);

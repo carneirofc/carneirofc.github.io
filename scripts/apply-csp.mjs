@@ -123,7 +123,8 @@ export function applyToDirectory(outDir) {
   return files.length;
 }
 
-if (import.meta.main !== false) {
+const isImported = import.meta.main === false;
+if (!isImported) {
   const outDir = path.resolve(process.argv[2] ?? fileURLToPath(new URL("../out", import.meta.url)));
   try {
     console.log(`apply-csp: ${applyToDirectory(outDir)} page(s) carry a policy.`);

@@ -8,12 +8,13 @@ import { alternatePath, htmlLang } from "@/lib/locale";
 export function LocaleSwitch({ label, ariaLabel }: { label: string; ariaLabel: string }) {
   const pathname = usePathname() ?? "/";
   const target = alternatePath(pathname);
+  const nameStartingWithVisibleLabel = `${label}: ${ariaLabel}`;
 
   return (
     <Link
       href={target.path}
       className="nav-link"
-      aria-label={`${label}: ${ariaLabel}`}
+      aria-label={nameStartingWithVisibleLabel}
       lang={htmlLang[target.locale]}
       hrefLang={htmlLang[target.locale]}
     >

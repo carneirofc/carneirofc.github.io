@@ -63,12 +63,12 @@ export const PICTURES_TURN = Object.values(PLACES).some(({ pictures }) => pictur
 export const EYES = z
   .object({
     overhang: z.number().int(),
-    plates: z.array(sizeSchema).min(1),
-    night: z.array(sizeSchema).min(1),
+    platesInCssPx: z.array(sizeSchema).min(1),
+    nightInFilePx: z.array(sizeSchema).min(1),
   })
   .parse({
     overhang: 128,
-    plates: [
+    platesInCssPx: [
       [570, 117],
       [760, 152],
       [980, 196],
@@ -79,7 +79,7 @@ export const EYES = z
       [3600, 601],
       [4096, 669],
     ],
-    night: [
+    nightInFilePx: [
       [960, 197],
       [1280, 262],
       [1760, 361],

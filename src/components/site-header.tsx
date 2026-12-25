@@ -11,8 +11,8 @@ const CHECK_EDITION =
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
-  const switchTo = getDictionary(locale === "en" ? "pt-br" : "en").localeSwitch;
-  const nav = [
+  const switchTo = getDictionary(locale === "en" ? "pt-br" : "en").switchToThisLocale;
+  const pagesBesidesHome = [
     { href: localePath(locale, "/projects/"), label: t.nav.projects },
     { href: localePath(locale, "/about/"), label: t.nav.about },
     { href: localePath(locale, "/blog/"), label: t.nav.blog },
@@ -29,7 +29,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         carneirofc
       </Link>
       <nav aria-label={t.nav.ariaLabel} className="site-nav">
-        <NavLinks items={nav} />
+        <NavLinks items={pagesBesidesHome} />
       </nav>
       <div className="site-tools">
         <LocaleSwitch label={switchTo.label} ariaLabel={switchTo.ariaLabel} />

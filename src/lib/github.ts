@@ -26,13 +26,13 @@ export function repoFromHref(href: string): string | null {
 const API_ORIGIN = "https://api.github.com";
 const NEXT_LINK = /<([^>]+)>;\s*rel="next"/;
 const MAX_PAGES = 5;
-const TIMEOUT_MS = 10_000;
+const WHOLE_WALK_TIMEOUT_MS = 10_000;
 
 const tokenSchema = z.string().min(1).optional().catch(undefined);
 
 export async function fetchPublicRepos(user: string = GITHUB_USER): Promise<GitHubRepo[]> {
   const token = tokenSchema.parse(process.env.GITHUB_TOKEN);
-  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  const signal = AbortSignal.timeout(WHOLE_WALK_TIMEOUT_MS);
   const headers = {
     Accept: "application/vnd.github+json",
     ...(token && { Authorization: `Bearer ${token}` }),

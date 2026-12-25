@@ -50,7 +50,7 @@ export const dictionarySchema = z.object({
     pictures: z.object({ pause: text, play: text }),
     turnPicture: text,
   }),
-  localeSwitch: z.object({ label: text, ariaLabel: text }),
+  switchToThisLocale: z.object({ label: text, ariaLabel: text }),
   home: z.object({
     headline: text,
     intro: text,
@@ -121,7 +121,7 @@ const dictionaryData: Record<Locale, Dictionary> = {
       pictures: { pause: "Stop changing pictures", play: "Keep changing pictures" },
       turnPicture: "Show the other picture",
     },
-    localeSwitch: { label: "EN", ariaLabel: "Read in English" },
+    switchToThisLocale: { label: "EN", ariaLabel: "Read in English" },
     home: {
       headline: "I build the software and the platform it runs on.",
       intro: "Cláudio Carneiro, DevSecOps and platform engineer in Brazil.",
@@ -319,7 +319,7 @@ const dictionaryData: Record<Locale, Dictionary> = {
       pictures: { pause: "Parar de trocar as imagens", play: "Voltar a trocar as imagens" },
       turnPicture: "Mostrar a outra imagem",
     },
-    localeSwitch: { label: "PT-BR", ariaLabel: "Ler em português" },
+    switchToThisLocale: { label: "PT-BR", ariaLabel: "Ler em português" },
     home: {
       headline: "Construo o software e a plataforma em que ele roda.",
       intro: "Cláudio Carneiro, engenheiro DevSecOps e de plataforma no Brasil.",

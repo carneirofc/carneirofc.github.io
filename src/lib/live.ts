@@ -1,14 +1,14 @@
 export function followPointer(): () => void {
   let card: HTMLElement | null = null;
-  let box = { left: 0, top: 0, width: 1, height: 1 };
+  let restingBox = { left: 0, top: 0, width: 1, height: 1 };
   let at = { x: 0, y: 0 };
   let frame = 0;
 
   const share = (value: number) => Math.min(Math.max(value, 0), 1).toFixed(3);
   function draw() {
     frame = 0;
-    card?.style.setProperty("--px", share((at.x - box.left) / box.width));
-    card?.style.setProperty("--py", share((at.y - box.top) / box.height));
+    card?.style.setProperty("--px", share((at.x - restingBox.left) / restingBox.width));
+    card?.style.setProperty("--py", share((at.y - restingBox.top) / restingBox.height));
   }
   function leave() {
     card?.style.removeProperty("--px");
@@ -23,7 +23,7 @@ export function followPointer(): () => void {
       card = over;
       if (!over) return;
       const { left, top, width, height } = over.getBoundingClientRect();
-      box = { left: left + scrollX, top: top + scrollY, width, height };
+      restingBox = { left: left + scrollX, top: top + scrollY, width, height };
     }
     at = { x: pageX, y: pageY };
     if (card && !frame) frame = requestAnimationFrame(draw);

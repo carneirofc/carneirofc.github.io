@@ -61,6 +61,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    name: "App Router only: the <head> in SiteShell is the root layout's (ADR 0002)",
     rules: { "@next/next/no-head-element": "off" },
   },
   {
