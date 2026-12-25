@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The email address on Contact no longer breaks in two on laptop-sized windows.
 - Comic edition: the Home hero's face reads on phones, with clear lips and nose.
 - The eyes on Home are framed the same in every window: both whole and centred,
   growing with the width from phones to 4K, with no jump at a breakpoint and no
