@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Projects, posts, career chapters and the last panel of a page are live cards. A
   card leans a little towards the pointer and casts a hard shadow, entries open from
   anywhere on the card, and cards swing into place as they are scrolled to (ADR 0023).
+- Panels with two pictures show a slice of the other one behind a slanted gutter.
+  Click the slice or pull the gutter across to go back and forth. A picture chosen by
+  hand stays; before a timed change the gutter creeps in (ADR 0024).
 - Buttons and links answer the pointer and the keyboard: ink wipes off a button as
   it lifts, a marker is drawn under links, and arrows lean the way they lead.
   Under `prefers-reduced-motion` only the colours ease (ADR 0023).
@@ -58,11 +61,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- A place can hold several pictures that take turns: one panel at a time, about every
-  nine seconds, printed in the edition's own way. Comic rolls on three colour proofs
-  that slide into register, night draws a violet shade and switches the lights on bank
-  by bank, print runs an ink roller across. A button by the edition picker pauses it
-  and is remembered; nothing changes under reduced motion or Save-Data (ADR 0021).
+- A place can hold two pictures that take turns: one panel at a time, about every nine
+  seconds. A button by the edition picker pauses it and is remembered; nothing changes
+  by itself under reduced motion or Save-Data (ADR 0021).
   Eight places have two pictures: the openers of Projects, Contact and the 404 page,
   the deedlit.dev, BookOrbit, devops and Seanime panels, and the energy chapter on About.
 - A comic edition: every picture redrawn as a colour comic of the 1990s, with a

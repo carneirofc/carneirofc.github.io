@@ -29,6 +29,7 @@ for why it is that way.
 | [0018](./0018-a-comic-edition-and-a-press.md)            | A comic edition, and pictures that change like plates | Accepted — supersedes parts of 0016, 0017            |
 | [0019](./0019-depth-layers-over-a-still-picture.md)      | Depth layers over a still picture                     | Accepted                                             |
 | [0020](./0020-the-eyes-scale-with-the-window.md)         | The eyes scale with the window                        | Accepted — supersedes parts of 0016, 0018            |
-| [0021](./0021-pictures-that-take-turns.md)               | Pictures that take turns                              | Accepted                                             |
+| [0021](./0021-pictures-that-take-turns.md)               | Pictures that take turns                              | Accepted, partly superseded by 0024                  |
 | [0022](./0022-no-shared-ui-dependency.md)                | No shared UI dependency                               | Accepted — supersedes 0003, 0010, 0012, part of 0011 |
 | [0023](./0023-motion-between-the-big-moments.md)         | Motion between the big moments                        | Accepted — extends 0016's motion                     |
+| [0024](./0024-visitors-turn-the-pictures.md)             | Visitors turn the pictures                            | Accepted — supersedes parts of 0021                  |

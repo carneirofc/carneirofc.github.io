@@ -69,7 +69,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         </main>
         <SiteFooter locale={locale} />
         <LiveCards />
-        {PICTURES_TURN && <PicturesTurner />}
+        {PICTURES_TURN && <PicturesTurner label={getDictionary(locale).nav.turnPicture} />}
       </body>
     </html>
   );
