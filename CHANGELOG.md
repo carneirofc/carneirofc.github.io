@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Building the site needs only this repository: the unused `@carneirofc/ui`
+  dependency is gone, and with it the sibling checkout and its CI steps (ADR 0022).
 - The header's edition switch is a picker with all three editions in view:
   Print, Night, Comic (P&B, Noite, HQ). It works with arrow keys, Space and
   Enter, and an edition chosen on an earlier visit still holds (ADR 0018).
@@ -17,7 +19,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   first: colour plates sliding into register, a shade and then the lights, or
   a roller of black ink. Links and buttons keep working meanwhile, and it is
   instant under `prefers-reduced-motion`.
-- `@carneirofc/ui` is no longer imported.
 - New painted pictures, set in one fantasy world, on every page but Home's hero and
   eyes strip. They replace the raccoons, the duck and the other drawings, whose files
   are gone.

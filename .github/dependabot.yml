@@ -1,10 +1,8 @@
-# npm updates are intentionally absent. `package-ecosystem: npm` is also the
-# ecosystem for pnpm-lock.yaml, but Dependabot cannot resolve the
-# link:../deedlit.dev.ui/deedlit.dev.ui dependency (the sibling repo is not
-# available in its environment), so its update jobs would always fail. Deps are
-# updated manually. pnpm 12 writes a two-document pnpm-lock.yaml (pnpm version
-# pinned) that GitHub's dependency graph does not read, so security alerts do
-# not fire for it either; use `pnpm audit` (ADR 0011).
+# npm updates are off. The link: dependency that made them impossible is gone
+# (ADR 0022), but pnpm 12 writes a two-document pnpm-lock.yaml (pnpm version
+# pinned) that GitHub's dependency graph does not read, and nobody has checked
+# that Dependabot can update it. Security alerts don't fire for the same reason;
+# CI runs `pnpm audit` instead (ADRs 0011, 0015).
 version: 2
 updates:
   - package-ecosystem: github-actions

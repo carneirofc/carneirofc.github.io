@@ -10,21 +10,19 @@ each choice — including the alternatives that lost — is in
 
 ## Architecture
 
-| Piece           | Choice                                                 | ADR                                                                                                                        |
-| --------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Hosting         | GitHub Pages from `carneirofc/carneirofc.github.io`    | [0001](./docs/adr/0001-own-repo-root-url.md)                                                                               |
-| Framework       | Next.js App Router, `output: "export"`                 | [0002](./docs/adr/0002-nextjs-static-export.md)                                                                            |
-| Shared UI       | none in use; `@carneirofc/ui` is still a `link:` dep   | [0018](./docs/adr/0018-a-comic-edition-and-a-press.md)                                                                     |
-| Content         | Velite → MDX with Zod-validated frontmatter            | [0004](./docs/adr/0004-velite-content-layer.md)                                                                            |
-| Local gates     | Lefthook + exiftool + gitleaks                         | [0005](./docs/adr/0005-lefthook-and-exiftool-privacy-gates.md)                                                             |
-| CI/CD           | One `deploy.yml`: build once, check, publish that      | [0006](./docs/adr/0006-single-gated-deploy-workflow.md), [0015](./docs/adr/0015-build-once-deploy-the-checked-artifact.md) |
-| Visual system   | Slanted panels in print, night and comic editions      | [0016](./docs/adr/0016-two-edition-panel-system.md), [0018](./docs/adr/0018-a-comic-edition-and-a-press.md)                |
-| Languages       | en at the root, pt-BR mirrored under `/pt-br/`         | [0007](./docs/adr/0007-bilingual-en-pt-br-routes.md)                                                                       |
-| Data types      | Zod schemas + `z.infer`, parsed at boundaries          | [0008](./docs/adr/0008-zod-at-data-boundaries.md)                                                                          |
-| GitHub stats    | Fetched at build time, optional                        | [0013](./docs/adr/0013-github-stats-at-build-time.md)                                                                      |
-| Security policy | CSP `<meta>` with script hashes, added after the build | [0014](./docs/adr/0014-csp-meta-tags-from-a-post-build-step.md)                                                            |
-| Packages        | pnpm; UI as a `link:` dep, scripts allow-listed        | [0011](./docs/adr/0011-pnpm-with-linked-ui-sibling.md)                                                                     |
-| UI deps in CI   | pnpm, from the sibling's own lockfile                  | [0012](./docs/adr/0012-ui-sibling-deps-with-pnpm.md)                                                                       |
+| Piece           | Choice                                                  | ADR                                                                                                                        |
+| --------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Hosting         | GitHub Pages from `carneirofc/carneirofc.github.io`     | [0001](./docs/adr/0001-own-repo-root-url.md)                                                                               |
+| Framework       | Next.js App Router, `output: "export"`                  | [0002](./docs/adr/0002-nextjs-static-export.md)                                                                            |
+| Content         | Velite → MDX with Zod-validated frontmatter             | [0004](./docs/adr/0004-velite-content-layer.md)                                                                            |
+| Local gates     | Lefthook + exiftool + gitleaks                          | [0005](./docs/adr/0005-lefthook-and-exiftool-privacy-gates.md)                                                             |
+| CI/CD           | One `deploy.yml`: build once, check, publish that       | [0006](./docs/adr/0006-single-gated-deploy-workflow.md), [0015](./docs/adr/0015-build-once-deploy-the-checked-artifact.md) |
+| Visual system   | Slanted panels in print, night and comic editions       | [0016](./docs/adr/0016-two-edition-panel-system.md), [0018](./docs/adr/0018-a-comic-edition-and-a-press.md)                |
+| Languages       | en at the root, pt-BR mirrored under `/pt-br/`          | [0007](./docs/adr/0007-bilingual-en-pt-br-routes.md)                                                                       |
+| Data types      | Zod schemas + `z.infer`, parsed at boundaries           | [0008](./docs/adr/0008-zod-at-data-boundaries.md)                                                                          |
+| GitHub stats    | Fetched at build time, optional                         | [0013](./docs/adr/0013-github-stats-at-build-time.md)                                                                      |
+| Security policy | CSP `<meta>` with script hashes, added after the build  | [0014](./docs/adr/0014-csp-meta-tags-from-a-post-build-step.md)                                                            |
+| Packages        | pnpm; install scripts allow-listed, no sibling checkout | [0011](./docs/adr/0011-pnpm-with-linked-ui-sibling.md), [0022](./docs/adr/0022-no-shared-ui-dependency.md)                 |
 
 Build order is always **Velite first, Next second** (`pnpm run build`): the app
 imports `#site/content` → `.velite/`, which does not exist until Velite runs.
@@ -123,14 +121,8 @@ content, in `content/`.
 
 ## Known constraints
 
-- **The UI dependency needs a sibling checkout.** Nothing imports it any more
-  (ADR 0018), but it is still installed. `@carneirofc/ui` is
-  `link:../deedlit.dev.ui/deedlit.dev.ui`; CI clones `deedlit.dev.ui` at the
-  `DEEDLIT_REF` sha pinned in `deploy.yml` and installs the UI's runtime deps
-  from that checkout's `pnpm-lock.yaml`. Adopting UI changes means bumping that
-  sha; `pnpm-lock.yaml` here only records the link. See ADRs 0003, 0010, 0011, 0012.
-- **Dependabot cannot bump dependencies here.** It can't resolve the `link:`
-  dep, so updates are manual. Security _alerts_ don't fire either: GitHub's
+- **Dependency updates are manual.** Dependabot's npm updates are off, and
+  security _alerts_ don't fire: GitHub's
   dependency graph skips pnpm 12's two-document lockfile, which pinning the pnpm
   version produces. `pnpm audit` is the check; CI runs it on every
   push and weekly (ADRs 0011, 0015).

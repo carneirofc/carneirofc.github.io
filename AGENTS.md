@@ -44,8 +44,7 @@ it is a new dependency, so it gets an ADR.
 
 ## Repo conventions
 
-- Dependencies: pnpm only (ADR 0011). `@carneirofc/ui` is a `link:` sibling
-  checkout (ADRs 0003, 0011). Never use `--legacy-peer-deps`, and don't
+- Dependencies: pnpm only (ADR 0011). Never use `--legacy-peer-deps`, and don't
   switch on hoisting. A new dependency's install script runs only once it is
   added to `allowBuilds` in `pnpm-workspace.yaml`.
 - Every route and published post exists in both `en` and `pt-br`; UI strings

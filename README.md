@@ -13,18 +13,6 @@ piece was chosen.
 ## Prerequisites
 
 - **Node 24+** and **pnpm** (the version pinned in `packageManager`).
-- **A sibling checkout of `deedlit.dev.ui`** — `@carneirofc/ui` is consumed as a
-  local `link:` dependency, so the repos must sit next to each other:
-
-  ```
-  <parent>/
-  ├── carneirofc.github.io/   # this repo
-  └── deedlit.dev.ui/         # git clone https://github.com/carneirofc/deedlit.dev.ui
-      └── deedlit.dev.ui/
-  ```
-
-  Nothing imports it any more (ADR 0018); the dependency itself has yet to go.
-
 - **[exiftool](https://exiftool.org/)** — required by the pre-commit hook that
   strips metadata from images/videos (`pacman -S perl-image-exiftool`,
   `apt install libimage-exiftool-perl`, `brew install exiftool`).
@@ -97,18 +85,11 @@ step on pull requests:
 secrets. Actions are pinned to commit SHAs; after editing a workflow, run
 `uvx zizmor .github/workflows`. ADR 0015 has the reasoning.
 
-CI clones `deedlit.dev.ui` as a sibling directory, pinned to the `DEEDLIT_REF`
-sha in `deploy.yml`, and installs the UI's runtime deps from the sibling's own
-`pnpm-lock.yaml` (`pnpm install --frozen-lockfile --prod --filter
-@carneirofc/ui`, ADR 0012). **To adopt UI changes:** pull `deedlit.dev.ui` and
-update `DEEDLIT_REF` to the new sha. `pnpm-lock.yaml` here only records the
-link, so it does not change (ADR 0011).
-
-`codeql.yml` (SAST) and Dependabot (GitHub Actions updates only — Dependabot
-cannot resolve the sibling `link:` dependency, so dependency bumps are manual)
-round out the security tooling. GitHub's dependency graph does not read pnpm
-12's two-document `pnpm-lock.yaml`, so Dependabot security _alerts_ do not fire
-for npm packages either; `pnpm audit` in CI takes their place.
+`codeql.yml` (SAST) and Dependabot (GitHub Actions updates only; dependency
+bumps are manual) round out the security tooling. GitHub's dependency graph does
+not read pnpm 12's two-document `pnpm-lock.yaml`, so Dependabot security
+_alerts_ do not fire for npm packages either; `pnpm audit` in CI takes their
+place.
 
 ### One-time repo setup
 
