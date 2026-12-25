@@ -32,7 +32,11 @@ export function Chapter(props: Record<string, unknown>) {
   if (place === undefined) throw new Error(`no entry for chapter "${id}" in art.ts`);
   return (
     <li className="chapter">
-      <Panel className={cn(place && "chapter-with-art")} art={place && <Plate place={place} />}>
+      <Panel
+        live
+        className={cn(place && "chapter-with-art")}
+        art={place && <Plate place={place} />}
+      >
         <section className="panel-text">
           <h3 className="title-md">{title}</h3>
           <div className="chapter-text">{children}</div>

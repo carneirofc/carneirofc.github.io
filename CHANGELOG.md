@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Every page opens the way Home does: its first panels land, also when a link is
+  followed. Off under `prefers-reduced-motion` (ADR 0023).
+- Projects, posts, career chapters and the last panel of a page are live cards. A
+  card leans a little towards the pointer and casts a hard shadow, entries open from
+  anywhere on the card, and cards swing into place as they are scrolled to (ADR 0023).
+- Buttons and links answer the pointer and the keyboard: ink wipes off a button as
+  it lifts, a marker is drawn under links, and arrows lean the way they lead.
+  Under `prefers-reduced-motion` only the colours ease (ADR 0023).
 - Building the site needs only this repository: the unused `@carneirofc/ui`
   dependency is gone, and with it the sibling checkout and its CI steps (ADR 0022).
 - The header's edition switch is a picker with all three editions in view:

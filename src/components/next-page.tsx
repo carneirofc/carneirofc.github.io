@@ -9,12 +9,12 @@ import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 export function NextPage({ locale, to }: { locale: Locale; to: keyof typeof ART.next }) {
   const t = getDictionary(locale);
   return (
-    <nav className="next-page page" aria-label={t.nav.nextPage}>
+    <nav className="next-page page live" aria-label={t.nav.nextPage}>
       <Panel className="next-page-text">
         <div className="panel-text">
           <Link href={localePath(locale, `/${to}/`)} className="next-page-link title-lg">
             {t[to].title}
-            <LuArrowRight aria-hidden />
+            <LuArrowRight aria-hidden className="leads-on" />
           </Link>
         </div>
       </Panel>

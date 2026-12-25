@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { HERO_CROPS, HERO_FILES, HERO_PLATE } from "@/lib/hero-art";
 import { PICTURES_TURN } from "@/lib/art";
+import { LiveCards } from "@/components/live-cards";
 import { PicturesTurner } from "@/components/pictures-turner";
 import {
   PICTURES_COOKIE,
@@ -67,6 +68,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
           {children}
         </main>
         <SiteFooter locale={locale} />
+        <LiveCards />
         {PICTURES_TURN && <PicturesTurner />}
       </body>
     </html>

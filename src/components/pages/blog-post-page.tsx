@@ -60,7 +60,7 @@ export function BlogPostPage({ locale, slug }: { locale: Locale; slug: string })
 
         <footer className="post-foot">
           <Link href={localePath(locale, "/blog/")} className="link">
-            <LuArrowLeft aria-hidden />
+            <LuArrowLeft aria-hidden className="leads-back" />
             {t.blog.backToAll}
           </Link>
         </footer>

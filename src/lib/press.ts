@@ -54,7 +54,12 @@ export function changePlates(
   const hero = [...document.querySelectorAll<HTMLElement>(".hero-plate, .hero-breakout")];
   const pins = hero.map((layer) => getComputedStyle(layer).backgroundImage);
 
+  // Without this every link and button would fade to its new colour after the page.
+  const { classList } = document.documentElement;
+  classList.add("recolouring");
   commit();
+  void document.body.offsetWidth; // the new colours are final before transitions return
+  classList.remove("recolouring");
 
   for (const plate of plates) {
     const held = plate.querySelector(".held");
@@ -184,8 +189,17 @@ function lay({
   /** Uncovers the new picture. */
   release: () => void;
 }): boolean {
-  const boxes = hosts.map((host) => host.getBoundingClientRect());
-  const picture = (img ?? hosts[0])?.getBoundingClientRect();
+  // A live card may be leaning, which skews its outline: layout knows better there.
+  const isLeaning = !!img?.closest(".live");
+  const boxes = hosts.map((host) =>
+    isLeaning
+      ? new DOMRect(0, 0, host.offsetWidth, host.offsetHeight)
+      : host.getBoundingClientRect(),
+  );
+  const picture =
+    img && isLeaning
+      ? new DOMRect(img.offsetLeft, img.offsetTop, img.offsetWidth, img.offsetHeight)
+      : (img ?? hosts[0])?.getBoundingClientRect();
   const sheets = hosts.map((host, i) => {
     const sheet = document.createElement("div");
     sheet.className = `sheet ${look}`;

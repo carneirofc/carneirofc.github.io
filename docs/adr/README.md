@@ -31,3 +31,4 @@ for why it is that way.
 | [0020](./0020-the-eyes-scale-with-the-window.md)         | The eyes scale with the window                        | Accepted — supersedes parts of 0016, 0018            |
 | [0021](./0021-pictures-that-take-turns.md)               | Pictures that take turns                              | Accepted                                             |
 | [0022](./0022-no-shared-ui-dependency.md)                | No shared UI dependency                               | Accepted — supersedes 0003, 0010, 0012, part of 0011 |
+| [0023](./0023-motion-between-the-big-moments.md)         | Motion between the big moments                        | Accepted — extends 0016's motion                     |

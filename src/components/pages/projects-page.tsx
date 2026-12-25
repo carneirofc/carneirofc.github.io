@@ -22,7 +22,7 @@ export function ProjectsPage({ locale }: { locale: Locale }) {
         <h2 className="title-lg">{t.projects.more}</h2>
         <ul className="project-index">
           {rest.map((project) => (
-            <li key={project.name}>
+            <li key={project.name} className="live">
               <h3>{project.name}</h3>
               <p>{project.description}</p>
               <ProjectLinks project={project} locale={locale} />

@@ -44,9 +44,9 @@ export function PostList({
             {nav}
           </header>
           {posts.map((post) => (
-            <article key={post.slug} className="post-entry">
+            <article key={post.slug} className="post-entry live">
               <h2>
-                <Link href={post.permalink} className="post-link">
+                <Link href={post.permalink} className="post-link card-link">
                   {post.title}
                 </Link>
               </h2>
