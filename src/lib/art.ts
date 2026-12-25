@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-// Which picture goes where. A place shows its first picture and then turns
-// through the others (src/lib/pictures.ts). To add one, put its files in
+// Which picture goes where. A place shows its first picture and a slice of
+// its second one, if it has one (src/lib/pictures.ts). To add one, put its files in
 // public/art/ and its name in PLACES; to drop one, take the name out.
 
 const sizeSchema = z.tuple([z.number().int(), z.number().int()]);
@@ -13,6 +13,7 @@ const placeSchema = z.object({
   pictures: z
     .array(z.string().regex(/^[a-z0-9-]+$/))
     .min(1)
+    .max(2) // one gutter per panel
     .refine((names) => new Set(names).size === names.length, "a picture is listed twice"),
 });
 

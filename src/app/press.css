@@ -1,10 +1,10 @@
-/* The edition change and the timed one (press.ts): a `.sheet` of plates is printed
+/* The edition change (press.ts): a `.sheet` of plates is printed
    over the old picture, then the real one takes its place. Unlayered. */
-.plate .held.held {
+.held.held.held {
   display: contents;
 }
 /* The new picture loads, and is measured, behind the one being held. */
-.plate:has(.held) picture:not(.held) img {
+:is(.plate, .overplate):has(> .held) > picture:not(.held) img {
   position: absolute;
   visibility: hidden;
 }
@@ -89,144 +89,6 @@
     background: #0b0d12;
     clip-path: polygon(var(--lean) 0, calc(12% + var(--lean)) 0, 12% 100%, 0 100%);
     animation-name: roller;
-  }
-
-  /* The timed change (pictures.ts): the same press, in no hurry. Each ink is
-     multiplied into the new picture, and the inks of a sheet add up to white: no
-     layer is brighter than the picture, and together they are exactly it.
-     `.back` runs the other way. (Without `var(--at)` the minifier takes an
-     `animation` that names no keyframes for `none`.) */
-  .turn {
-    --dir: 1;
-    --far: -100vw; /* well past the edge a pass starts from */
-  }
-  .turn.back {
-    --dir: -1;
-    --far: 300vw;
-  }
-
-  /* Comic: three colour proofs are rolled on one after the other, off register,
-     and slide into it together. */
-  .turn-comic i {
-    --lean: calc(0.25 * var(--h));
-    background-color: var(--ink);
-    background-blend-mode: multiply;
-    animation: 1.25s linear var(--at) both;
-    /* The edge of a pass, in the picture's own box. */
-    --s: calc(-1 * var(--x) - var(--lean) - 12px);
-    --e: calc(var(--pw) - var(--x) + 12px);
-  }
-  .turn-comic.back i {
-    --s: calc(var(--pw) - var(--x) + var(--lean) + 12px);
-    --e: calc(-1 * var(--x) - 12px);
-  }
-  .turn-comic i:nth-child(1) {
-    --ink: #00989f;
-    --off: -9px, 3px;
-    animation-name: proof-1;
-  }
-  .turn-comic i:nth-child(2) {
-    --ink: #a60060;
-    --off: 9px, -3px;
-    mix-blend-mode: plus-lighter;
-    animation-name: proof-2;
-  }
-  .turn-comic i:nth-child(3) {
-    --ink: #596700;
-    --off: 2px, 7px;
-    mix-blend-mode: plus-lighter;
-    animation-name: proof-3;
-  }
-
-  /* Night: the violet shade comes down over the new scene, then its lights are
-     switched on bank by bank. The banks fade into each other. */
-  .turn-dark i {
-    --ink: #95aa00;
-    background-color: var(--ink);
-    background-blend-mode: multiply;
-    mix-blend-mode: plus-lighter;
-    animation: 1.4s linear var(--at) both;
-  }
-  .turn-dark i:nth-child(1) {
-    --ink: #6a55ff;
-    mix-blend-mode: normal;
-    animation-name: turn-shade;
-  }
-  .turn-dark i:nth-child(n + 2):nth-child(-n + 4) {
-    --a: calc(-1 * var(--x));
-    --angle: calc(var(--dir) * 100deg);
-    mask: var(--bank) var(--a) 0 / var(--pw) 100% no-repeat;
-  }
-  .turn-dark i:nth-child(2) {
-    --bank: linear-gradient(var(--angle), #000 24%, #0000 42%);
-    animation-name: bank-1;
-  }
-  .turn-dark i:nth-child(3) {
-    --bank: linear-gradient(var(--angle), #0000 24%, #000 42% 58%, #0000 76%);
-    animation-name: bank-2;
-  }
-  .turn-dark i:nth-child(4) {
-    --bank: linear-gradient(var(--angle), #0000 58%, #000 76%);
-    animation-name: bank-3;
-  }
-  /* The tilted shade is a touch softer than the picture: this one takes over unseen. */
-  .turn-dark i:nth-child(5) {
-    background-color: transparent;
-    mix-blend-mode: normal;
-    animation-name: lit;
-  }
-
-  /* Print: the roller crosses and leaves the new print wet. The ink dries through
-     ever smaller dots. */
-  .turn-light {
-    --lean: calc(0.14 * var(--h));
-    --start: calc(-0.14 * var(--pw) - var(--lean));
-    --end: calc(1.28 * var(--pw));
-  }
-  .turn-light i {
-    animation: 1.1s cubic-bezier(0.45, 0.1, 0.4, 1) var(--at) both;
-  }
-  .turn-light i:nth-child(1) {
-    /* The roller's rear edge, in the picture's own box. */
-    --s: calc(var(--start) - var(--x) + 2px);
-    --e: calc(var(--end) - var(--x) + 2px);
-    animation-name: turn-inked;
-  }
-  .turn-light.back i:nth-child(1) {
-    --s: calc(var(--pw) - var(--start) - var(--x) - 2px);
-    --e: calc(var(--pw) - var(--end) - var(--x) - 2px);
-  }
-  .turn-light i:nth-child(n + 2) {
-    --k: #0b0d12;
-    left: var(--l);
-    width: calc(var(--wide) + var(--lean));
-    background:
-      radial-gradient(circle, var(--k) var(--dot), #0000 calc(var(--dot) + 0.5px)) 0 0 / 8px 8px,
-      radial-gradient(circle, var(--k) var(--dot), #0000 calc(var(--dot) + 0.5px)) 4px 4px / 8px 8px;
-    clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
-    scale: var(--dir) 1; /* ink only: mirrored about the panel, never a plate */
-    transform-origin: calc(0.5 * var(--pw) - var(--l)) 0;
-    animation-name: turn-roller;
-  }
-  .turn-light i:nth-child(2) {
-    --l: calc(-0.26 * var(--pw));
-    --wide: calc(0.12 * var(--pw));
-    --dot: 1.3px;
-  }
-  .turn-light i:nth-child(3) {
-    --l: calc(-0.14 * var(--pw));
-    --wide: calc(0.09 * var(--pw));
-    --dot: 2.3px;
-  }
-  .turn-light i:nth-child(4) {
-    --l: calc(-0.05 * var(--pw));
-    --wide: calc(0.05 * var(--pw) + 2px);
-    --dot: 3.4px;
-  }
-  .turn-light i:nth-child(5) {
-    --l: 0px;
-    --wide: calc(0.12 * var(--pw));
-    background: var(--k);
   }
 }
 @keyframes plate-c {
@@ -328,194 +190,131 @@
   }
 }
 
-@keyframes proof-1 {
-  0% {
-    transform: translate(var(--off));
-    clip-path: polygon(
-      var(--far) 0,
-      calc(var(--s) + var(--dir) * var(--lean)) 0,
-      var(--s) 100%,
-      var(--far) 100%
-    );
-  }
-  36% {
-    clip-path: polygon(
-      var(--far) 0,
-      calc(var(--e) + var(--dir) * var(--lean)) 0,
-      var(--e) 100%,
-      var(--far) 100%
-    );
-  }
-  74% {
-    transform: translate(var(--off));
-    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1.3);
-  }
-  90%,
-  100% {
-    transform: translate(0, 0);
-    clip-path: polygon(
-      var(--far) 0,
-      calc(var(--e) + var(--dir) * var(--lean)) 0,
-      var(--e) 100%,
-      var(--far) 100%
-    );
+/* ── Two pictures, one gutter ─────────────────────────────────────────────
+   The second picture of a place lies over the first, cut along a slanted gutter: at
+   rest a slice of the one not on show is left at the edge. `--g` is the gutter's
+   place at half height. Clicked, pulled or timed (pictures.ts), only the gutter moves:
+   both pictures stay where they are, dot for dot. */
+@property --g {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+.two-up,
+.picture-pull {
+  --slice: clamp(60px, 18%, 124px);
+  --lean: 14px; /* half of what the gutter leans over the picture's height */
+  --g: calc(100% - var(--slice));
+}
+.two-up.turned,
+.picture-pull.turned {
+  --g: var(--slice);
+}
+.two-up {
+  isolation: isolate;
+}
+.two-up::after {
+  z-index: 2; /* the plate's own edge */
+}
+/* Above the sheets of an edition change, which each picture has for itself. */
+.overplate,
+.seam {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.overplate {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--face);
+  clip-path: polygon(
+    calc(var(--g) + var(--lean)) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--g) - var(--lean)) 100%
+  );
+}
+.seam::before,
+.seam::after {
+  --half: 8px;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--rule);
+  clip-path: polygon(
+    calc(var(--g) + var(--lean) - var(--half)) 0,
+    calc(var(--g) + var(--lean) + var(--half)) 0,
+    calc(var(--g) - var(--lean) + var(--half)) 100%,
+    calc(var(--g) - var(--lean) - var(--half)) 100%
+  );
+}
+.seam::after {
+  --half: 5px;
+  background: var(--page);
+}
+/* The slice and its gutter, as a button. */
+.picture-pull {
+  --reach: 14px;
+  position: absolute;
+  z-index: 2;
+  clip-path: polygon(
+    calc(var(--g) + var(--lean) - var(--reach)) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--g) - var(--lean) - var(--reach)) 100%
+  );
+  cursor: ew-resize;
+  touch-action: pan-y;
+  outline: none; /* the gutter lights up instead */
+}
+.picture-pull.turned {
+  clip-path: polygon(
+    0 0,
+    calc(var(--g) + var(--lean) + var(--reach)) 0,
+    calc(var(--g) - var(--lean) + var(--reach)) 100%,
+    0 100%
+  );
+}
+.picture-pull.pulled {
+  clip-path: none;
+}
+.panel:has(> .picture-pull:is(:focus-visible, .pulled)) .seam::after {
+  --half: 6px;
+  background: var(--pink);
+  forced-color-adjust: none;
+}
+@media (hover: hover) {
+  .panel:has(> .picture-pull:hover) .seam::after {
+    background: var(--pink);
   }
 }
-@keyframes proof-2 {
-  0%,
-  18% {
-    transform: translate(var(--off));
-    clip-path: polygon(
-      var(--far) 0,
-      calc(var(--s) + var(--dir) * var(--lean)) 0,
-      var(--s) 100%,
-      var(--far) 100%
-    );
+@media (prefers-reduced-motion: no-preference) {
+  .two-up {
+    transition: --g 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
   }
-  54% {
-    clip-path: polygon(
-      var(--far) 0,
-      calc(var(--e) + var(--dir) * var(--lean)) 0,
-      var(--e) 100%,
-      var(--far) 100%
-    );
+  /* The gutter creeps in for as long as the wait, and then goes. */
+  .two-up.counting {
+    --slice: clamp(90px, 25%, 176px);
+    transition: --g var(--wait) cubic-bezier(0.7, 0, 0.9, 0.7);
   }
-  74% {
-    transform: translate(var(--off));
-    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1.3);
+  .panel:has(> .picture-pull:focus-visible) .two-up {
+    --slice: clamp(100px, 29%, 210px);
   }
-  90%,
-  100% {
-    transform: translate(0, 0);
-    clip-path: polygon(
-      var(--far) 0,
-      calc(var(--e) + var(--dir) * var(--lean)) 0,
-      var(--e) 100%,
-      var(--far) 100%
-    );
+  @media (hover: hover) {
+    .panel:has(> .picture-pull:hover) .two-up {
+      --slice: clamp(100px, 29%, 210px);
+    }
+  }
+  .two-up.pulled {
+    transition: none;
   }
 }
-@keyframes proof-3 {
-  0%,
-  36% {
-    transform: translate(var(--off));
-    clip-path: polygon(
-      var(--far) 0,
-      calc(var(--s) + var(--dir) * var(--lean)) 0,
-      var(--s) 100%,
-      var(--far) 100%
-    );
-  }
-  72% {
-    clip-path: polygon(
-      var(--far) 0,
-      calc(var(--e) + var(--dir) * var(--lean)) 0,
-      var(--e) 100%,
-      var(--far) 100%
-    );
-  }
-  74% {
-    transform: translate(var(--off));
-    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1.3);
-  }
-  90%,
-  100% {
-    transform: translate(0, 0);
-    clip-path: polygon(
-      var(--far) 0,
-      calc(var(--e) + var(--dir) * var(--lean)) 0,
-      var(--e) 100%,
-      var(--far) 100%
-    );
-  }
-}
-@keyframes turn-shade {
-  0% {
-    transform: translateY(calc(-1 * var(--h) - 0.07 * var(--w))) skewY(calc(var(--dir) * -3deg));
-    animation-timing-function: cubic-bezier(0.35, 0.2, 0.6, 1);
-  }
-  36% {
-    transform: translateY(0) skewY(0deg);
-  }
-  41% {
-    transform: translateY(-6px) skewY(0deg);
-  }
-  46%,
-  100% {
-    transform: translateY(0) skewY(0deg);
-  }
-}
-/* Only the first bank flickers, once. */
-@keyframes bank-1 {
-  0%,
-  48% {
-    opacity: 0;
-  }
-  51% {
-    opacity: 0.75;
-  }
-  57%,
-  62% {
-    opacity: 0.2;
-  }
-  74%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes bank-2 {
-  0%,
-  62% {
-    opacity: 0;
-  }
-  79%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes bank-3 {
-  0%,
-  74% {
-    opacity: 0;
-  }
-  91%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes lit {
-  0%,
-  88% {
-    opacity: 0;
-  }
-  98%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes turn-inked {
-  from {
-    clip-path: polygon(
-      var(--far) 0,
-      calc(var(--s) + var(--dir) * var(--lean)) 0,
-      var(--s) 100%,
-      var(--far) 100%
-    );
-  }
-  to {
-    clip-path: polygon(
-      var(--far) 0,
-      calc(var(--e) + var(--dir) * var(--lean)) 0,
-      var(--e) 100%,
-      var(--far) 100%
-    );
-  }
-}
-@keyframes turn-roller {
-  from {
-    transform: translateX(var(--start));
-  }
-  to {
-    transform: translateX(var(--end));
+@media print {
+  .overplate,
+  .seam,
+  .picture-pull {
+    display: none;
   }
 }

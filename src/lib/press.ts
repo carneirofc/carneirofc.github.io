@@ -7,8 +7,6 @@ const PICTURE = {
 };
 /** Layers per gesture (press.css): the key plate and a roller; two lights; cyan, magenta and the full picture. */
 const PLATES = { light: 2, dark: 2, comic: 3 };
-/** The same for a timed change. */
-const TURN_PLATES = { light: 5, dark: 5, comic: 3 };
 /** ms: the farthest picture starts this late, and later than PAGE there is no gesture. */
 const STAGGER = 220;
 const PAGE = 700;
@@ -45,10 +43,12 @@ export function changePlates(
   for (const end of running) end();
 
   // Hold what is on screen: `.held` for a <picture>, an inline image for the hero.
-  const plates = [...document.querySelectorAll<HTMLElement>(".plate")];
+  const plates = [...document.querySelectorAll<HTMLElement>(".plate, .overplate")];
   for (const plate of plates) {
-    if (plate.querySelector(".held")) continue; // its art never came
-    const old = [...plate.querySelectorAll("img")].find((img) => img.offsetWidth > 0);
+    if (plate.querySelector(":scope > .held")) continue; // its art never came
+    const old = [...plate.querySelectorAll<HTMLImageElement>(":scope > picture img")].find(
+      (img) => img.offsetWidth > 0,
+    );
     if (old && isLoaded(old)) old.parentElement?.classList.add("held");
   }
   const hero = [...document.querySelectorAll<HTMLElement>(".hero-plate, .hero-breakout")];
@@ -62,8 +62,8 @@ export function changePlates(
   classList.remove("recolouring");
 
   for (const plate of plates) {
-    const held = plate.querySelector(".held");
-    const img = plate.querySelector<HTMLImageElement>(`${PICTURE[next]} img`);
+    const held = plate.querySelector(":scope > .held");
+    const img = plate.querySelector<HTMLImageElement>(`:scope > ${PICTURE[next]} img`);
     const release = () => held?.classList.remove("held");
     if (!img || !held || held.contains(img)) release();
     else {
@@ -133,38 +133,6 @@ export function changePlates(
 
 /** Whether pictures are changing, or are about to because the edition just did. */
 export const isPressing = () => running.size > 0 || performance.now() - pressedAt < 2 * PAGE;
-
-/**
- * Prints `next`, a loaded and decoded `<picture>` of the edition on screen, over
- * the one the plate shows, and leaves it in its place. The timed change
- * (pictures.ts).
- */
-export function turnPlate(plate: HTMLElement, next: HTMLPictureElement, edition: Edition): void {
-  const old = plate.querySelector<HTMLPictureElement>(PICTURE[edition]);
-  const img = next.querySelector("img");
-  if (!old || !img) return;
-  // In place from the start, behind the old one: a change cut short is a finished one.
-  old.before(next);
-  old.classList.add("held");
-  const width = innerWidth;
-  const resized = () => innerWidth !== width && end();
-  const end = () => {
-    for (const finish of running) finish();
-  };
-  addEventListener("resize", resized);
-  lay({
-    hosts: [plate],
-    img,
-    look: `turn turn-${edition}${Math.random() < 0.5 ? " back" : ""}`,
-    plates: TURN_PLATES[edition],
-    images: [`url("${img.currentSrc}")`],
-    delay: 0,
-    release: () => {
-      removeEventListener("resize", resized);
-      old.remove();
-    },
-  });
-}
 
 /** Lays a sheet of plates over each host and takes it off when they have stopped.
     Returns false if nothing moves, as under reduced motion: then it ends at once. */

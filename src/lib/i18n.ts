@@ -52,6 +52,8 @@ export const dictionarySchema = z.object({
     }),
     /** The button that stops and starts the timed change of pictures. */
     pictures: z.object({ pause: text, play: text }),
+    /** The slice of a second picture at the edge of a panel: a button. */
+    turnPicture: text,
   }),
   // Describes the link *to* this locale, so it is read from the target
   // locale's dictionary and stays in the language it names.
@@ -125,6 +127,7 @@ const dictionaryData: Record<Locale, Dictionary> = {
         },
       },
       pictures: { pause: "Stop changing pictures", play: "Keep changing pictures" },
+      turnPicture: "Show the other picture",
     },
     localeSwitch: { label: "EN", ariaLabel: "Read in English" },
     home: {
@@ -322,6 +325,7 @@ const dictionaryData: Record<Locale, Dictionary> = {
         },
       },
       pictures: { pause: "Parar de trocar as imagens", play: "Voltar a trocar as imagens" },
+      turnPicture: "Mostrar a outra imagem",
     },
     localeSwitch: { label: "PT-BR", ariaLabel: "Ler em português" },
     home: {

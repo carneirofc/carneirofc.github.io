@@ -87,9 +87,10 @@ These are enforced by tooling, not by discipline. Breaking one fails the build.
   with the window, and each of its nine dot plates serves only the sizes
   at which its dots stay even (ADR 0020).
 - **A place's first picture is enough.** A place in `PLACES` (`src/lib/art.ts`) may hold
-  several pictures, which take turns (`src/lib/pictures.ts`, ADR 0021). The first is in
-  the HTML; the others load one at a time, shortly before they are shown, and never
-  under reduced motion, Save-Data or the visitor's pause.
+  a second picture, behind a gutter that the visitor or a timer moves
+  (`src/lib/pictures.ts`, ADRs 0021, 0024). The first is in the HTML; the second is
+  added by script and loads as its panel comes near, or on demand with Save-Data. It
+  never takes over by itself under reduced motion, Save-Data or the visitor's pause.
 - **Depth layers lie over a still picture.** Home's hero loads its layers after
   the plate, from the boxes in `src/lib/depth-art.ts`, and the plate alone must
   always be enough. New hero art needs new layers or no `<Depth>` (ADR 0019).
