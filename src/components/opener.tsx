@@ -4,7 +4,6 @@ import { Plate } from "@/components/plate";
 import { PLACES, type PlaceName } from "@/lib/art";
 import { cn } from "@/lib/ui";
 
-/** A chapter opening: a wide establishing shot with the title inset over it. */
 export function Opener({
   place,
   title,

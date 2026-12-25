@@ -1,20 +1,16 @@
 import type { DepthScene } from "@/lib/depth-art";
 
-/** File-name parts per `data-theme`. An edition not listed here is its own name, in WebP. */
 const EDITIONS: Record<string, readonly [name: string, ext: string]> = {
   dark: ["night", "avif"],
   light: ["print", "webp"],
 };
 const STILL = "(prefers-reduced-motion: reduce), (forced-colors: active)";
-/** The camera is a critically damped spring: heavy, and it never overshoots. */
 const SPRING = 4.2;
 const ARRIVAL = 6500;
 const INK = "#0b0910";
 
-/** Repeatable scatter, 0 to 1. */
 const scatter = (i: number) => Math.abs(Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1;
 
-/** Snow and embers on their own small canvas; every flake's place follows from the time alone. */
 function weather(near: boolean, night: boolean) {
   const canvas = document.createElement("canvas");
   const pen = canvas.getContext("2d");
@@ -53,7 +49,6 @@ function weather(near: boolean, night: boolean) {
       pen.setTransform(scale, 0, 0, scale, (x + left) * scale, (y + top) * scale);
       pen.rotate(ember ? seconds * 0.8 + i : -0.85 + 0.25 * Math.sin(seconds * 0.5 + i));
       if (!night) {
-        // Scraps of paper and flecks of ash.
         pen.fillStyle = ember ? INK : "#fff";
         flake(wide / 2, long / 2);
       } else if (ember) {
@@ -63,7 +58,6 @@ function weather(near: boolean, night: boolean) {
         pen.fillStyle = `rgb(255 150 70 / ${fade})`;
         flake(wide / 2.4, wide / 2.4);
       } else {
-        // Three thin coats: soft at the rim, like the painted snow.
         pen.fillStyle = `rgb(178 196 212 / ${near ? 0.15 : 0.22})`;
         for (const coat of [0.65, 0.5, 0.35]) flake(wide * coat, long * coat);
       }
@@ -72,12 +66,6 @@ function weather(near: boolean, night: boolean) {
   return { canvas, draw, depth: near ? 1.6 : 0.1 };
 }
 
-/**
- * Moves a picture's cut layers like a paper theatre behind its panel. The panel
- * is the plane at depth 0; `root` holds three planes: behind her, her, the air
- * in front. Nothing is loaded or shown until the still picture is up, and a
- * file that fails to load leaves the still picture alone.
- */
 export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
   const listening = new AbortController();
   const { signal } = listening;
@@ -96,7 +84,6 @@ export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
   const pointer = { x: 0, y: 0 };
   const eye = { x: 0, y: 0, vx: 0, vy: 0 };
 
-  /** Runs while the picture is on screen; the browser stops it in a hidden tab. */
   function step(now: number) {
     const dt = Math.min(now - last, 40) / 1000;
     last = now;
@@ -133,7 +120,7 @@ export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
     layers = [];
     air = [];
     shown = "";
-    load++; // whatever is still loading arrives too late
+    load++;
     delete root.dataset.live;
     for (const plane of [behind, front, before]) plane?.replaceChildren();
   }
@@ -172,10 +159,9 @@ export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
     before.append(air[1].canvas);
     layers = cuts;
     travel = crop.travel;
-    // Halftone dots shimmer between device pixels; only the painting moves freely.
     snap = theme === "dark" ? 50 : window.devicePixelRatio;
     eye.x = eye.y = eye.vx = eye.vy = 0;
-    born ||= performance.now(); // one arrival per visit, not per edition
+    born ||= performance.now();
     root.dataset.live = "";
     wake();
   }

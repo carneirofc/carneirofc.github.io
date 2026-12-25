@@ -3,9 +3,6 @@ import { getAbout } from "@/lib/posts";
 
 export const dynamic = "force-static";
 
-// Not an installable app — the manifest exists so platforms that read one
-// (Android home-screen shortcuts, some link previews) get the icon set, name
-// and colours instead of guessing. English: it is one file for both locales.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: getAbout("en").name,

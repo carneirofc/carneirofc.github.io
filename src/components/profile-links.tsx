@@ -2,7 +2,6 @@ import { LuGithub, LuLinkedin, LuMail } from "react-icons/lu";
 import { getAbout } from "@/lib/posts";
 import type { Locale } from "@/lib/i18n";
 
-/** Email, GitHub and LinkedIn, in the order the contact page recommends. */
 export function ProfileLinks({ locale }: { locale: Locale }) {
   const { email, links } = getAbout(locale);
   return (

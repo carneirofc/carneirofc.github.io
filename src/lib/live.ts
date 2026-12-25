@@ -1,8 +1,3 @@
-/**
- * Tells the card under the pointer where the pointer is: `--px` and `--py`, 0 to 1
- * across it. All the rest is CSS (cards.css). One listener serves every page.
- * Returns how to stop.
- */
 export function followPointer(): () => void {
   let card: HTMLElement | null = null;
   let box = { left: 0, top: 0, width: 1, height: 1 };
@@ -27,7 +22,6 @@ export function followPointer(): () => void {
       leave();
       card = over;
       if (!over) return;
-      // Measured once, in page coordinates: a tilted card has another outline.
       const { left, top, width, height } = over.getBoundingClientRect();
       box = { left: left + scrollX, top: top + scrollY, width, height };
     }

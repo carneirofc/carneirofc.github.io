@@ -2,23 +2,13 @@ import { z } from "zod";
 import { isPressing } from "@/lib/press";
 import { themeSchema } from "@/lib/theme";
 
-// A place with a second picture (PLACES in art.ts) shows a slice of it behind a slanted
-// gutter. The visitor clicks the slice or pulls the gutter across; until then the
-// timer does it, one panel at a time. press.css draws it from two classes and `--g`.
-
-/** ms */
 const TIMING = {
-  /** From one change on the page to the next. */
   every: 9_000,
-  /** A picture stays at least this long, counted from when its panel came into view. */
   keep: 14_000,
-  /** After the page was paused, hidden or changing edition. */
   resume: 4_000,
   look: 250,
 };
-/** The share of a panel, or of the window if that is smaller, that must be on screen. */
 const IN_VIEW = 0.6;
-/** px the pointer moves before a click is a pull, and the share of the way that turns. */
 const PULL = 6;
 const FAR = 0.3;
 
@@ -26,7 +16,6 @@ const connectionSchema = z.object({
   connection: z.object({ saveData: z.boolean().optional(), effectiveType: z.string().optional() }),
 });
 
-/** Save-Data or a 2G connection. Browsers without this API count as neither. */
 function isSavingData(): boolean {
   const { data } = connectionSchema.safeParse(navigator);
   return !!data && (!!data.connection.saveData || /2g$/.test(data.connection.effectiveType ?? ""));
@@ -39,7 +28,6 @@ const isQuiet = () =>
   isPressing() ||
   isSavingData();
 
-/** Points a <picture> at another picture's files, same edition and crops. */
 function rename(picture: Element, from: string, to: string) {
   for (const file of picture.querySelectorAll("source, img")) {
     for (const name of ["srcset", "src"]) {
@@ -55,19 +43,14 @@ const editionNow = () => themeSchema.catch("light").parse(document.documentEleme
 type Place = {
   plate: HTMLElement;
   panel: Element;
-  /** The second picture, in all editions, and the gutter at its edge. */
   over: HTMLElement;
   seam: HTMLElement;
-  /** What the visitor clicks or pulls: over the slice, above the card's own link. */
   handle: HTMLButtonElement;
   isTurned: boolean;
-  /** The visitor turned it: the timer leaves it alone for the rest of the visit. */
   isTheirs: boolean;
-  /** When it came into view or last changed; undefined while out of view. */
   since: number | undefined;
 };
 
-/** The panel that changes next, and when: its gutter creeps in until then. */
 type Turn = { place: Place; due: number };
 
 function addPlace(plate: HTMLElement, label: string): Place {
@@ -102,8 +85,6 @@ function remove({ plate, over, seam, handle }: Place) {
   plate.style.removeProperty("--g");
 }
 
-/** Copies the first picture's markup for the second one: lazy, so only the edition on
-    screen is fetched, and only near the window. */
 function fill({ plate, over }: Place) {
   const [from, to] = plate.dataset.pictures?.split(" ") ?? [];
   if (over.childElementCount > 0 || !from || !to) return;
@@ -133,10 +114,6 @@ function turnTo(place: Place, isTurned: boolean) {
   }
 }
 
-/**
- * Gives every place on the page its second picture; returns how to stop. Does
- * nothing, and sets no timer, on a page where no place has one.
- */
 export function turnPictures(label: string): () => void {
   let places = [...document.querySelectorAll<HTMLElement>(".plate[data-pictures]")].map((plate) =>
     addPlace(plate, label),
@@ -146,9 +123,6 @@ export function turnPictures(label: string): () => void {
   let changed = performance.now();
   let turn: Turn | undefined;
 
-  // Where the pointer is: `:hover` misses it over a link that covers its neighbour's
-  // panel (NextPage), and sticks after a tap.
-  // Undefined until it first moves, null when there is none.
   let pointer: { x: number; y: number } | null | undefined;
   const listening = new AbortController();
   const { signal } = listening;
@@ -161,7 +135,6 @@ export function turnPictures(label: string): () => void {
   addEventListener("pointercancel", lifted, options);
   document.documentElement.addEventListener("pointerleave", () => (pointer = null), { signal });
 
-  /** Moves the countdown to another panel, or to another time. */
   function announce(coming: Turn | undefined) {
     if (coming?.place === turn?.place && Math.abs((coming?.due ?? 0) - (turn?.due ?? 0)) < 50) {
       return;
@@ -203,8 +176,6 @@ export function turnPictures(label: string): () => void {
       turnTo(place, !place.isTurned);
       changed = place.since = now;
     }
-    // The one that has waited longest; the first time, any of them. It stays the
-    // next one, or its gutter would come and go, until it is in use or out of view.
     const waiting = places.filter(
       (place) => !place.isTheirs && place.since !== undefined && isReady(place) && !isInUse(place),
     );
@@ -220,7 +191,6 @@ export function turnPictures(label: string): () => void {
     );
   }
 
-  /** The visitor's turn. It works while the pictures are paused, too. */
   function take(place: Place) {
     place.isTheirs = true;
     if (turn?.place === place) announce(undefined);
@@ -269,7 +239,6 @@ export function turnPictures(label: string): () => void {
     handle.addEventListener(
       "click",
       (event) => {
-        // `detail` is 0 from the keyboard: that is never the end of a pull.
         if (wasPulled && event.detail > 0) return;
         take(place);
         turnTo(place, !place.isTurned);
@@ -288,8 +257,6 @@ export function turnPictures(label: string): () => void {
     );
   }
 
-  // The handle lies on the plate's box, which every layout places differently. Layout
-  // offsets, not outlines: a live card may be leaning.
   const measured = new ResizeObserver(() => {
     for (const { plate, handle, panel } of places) {
       let [left, top] = [0, 0];
@@ -311,12 +278,10 @@ export function turnPictures(label: string): () => void {
   for (const place of places) {
     const { plate, over, handle } = place;
     if (isSavingData()) {
-      // The slice is bare paper until somebody comes to it.
       for (const name of ["pointerenter", "focus"]) {
         handle.addEventListener(name, () => fill(place), { signal, once: true });
       }
     } else fill(place);
-    // A picture whose file fails is out for this visit. (`error` does not bubble.)
     over.addEventListener(
       "error",
       () => {

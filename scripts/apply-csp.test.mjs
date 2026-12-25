@@ -49,7 +49,6 @@ test("the policy is strict", () => {
   assert.deepEqual(directive(html, "base-uri"), ["'none'"]);
   assert.deepEqual(directive(html, "form-action"), ["'none'"]);
   assert.deepEqual(directive(html, "connect-src"), ["'self'"]);
-  // No Google Fonts: neither the files nor their stylesheet.
   assert.deepEqual(directive(html, "font-src"), ["'self'"]);
   assert.deepEqual(directive(html, "style-src"), ["'self'", "'unsafe-inline'"]);
   assert.ok(!directive(html, "script-src").some((source) => source.startsWith("'unsafe")));

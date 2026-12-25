@@ -17,7 +17,6 @@ export function getPostBySlug(locale: Locale, slug: string): Post | undefined {
   return published.find((post) => post.locale === locale && post.slug === slug);
 }
 
-/** The same post in the other locale, if it exists. */
 export function getTranslation(post: Post): Post | undefined {
   return published.find((p) => p.slug === post.slug && p.locale !== post.locale);
 }
@@ -42,8 +41,6 @@ export function getPostsByTag(locale: Locale, tag: string): Post[] {
 }
 
 export function getAbout(locale: Locale): About {
-  // No fallback: every page exists in both locales, so a missing translation
-  // fails the build instead of shipping English copy under /pt-br/.
   const about = abouts.find((entry) => entry.locale === locale);
   if (!about) throw new Error(`about page for locale "${locale}" is missing`);
   return about;

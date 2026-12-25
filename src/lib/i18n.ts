@@ -17,7 +17,6 @@ export {
 
 const text = z.string().min(1);
 
-// A docs link without a label (or the reverse) renders an empty button.
 export const projectEntrySchema = z
   .object({
     name: text,
@@ -34,8 +33,6 @@ export const projectEntrySchema = z
 export type ProjectEntry = z.infer<typeof projectEntrySchema>;
 
 export const dictionarySchema = z.object({
-  // Short role line for <title> and the social cards; the full role lives in
-  // content/about*.mdx.
   site: z.object({ tagline: text }),
   nav: z.object({
     home: text,
@@ -50,16 +47,11 @@ export const dictionarySchema = z.object({
       label: text,
       options: z.record(themeSchema, z.object({ name: text, label: text })),
     }),
-    /** The button that stops and starts the timed change of pictures. */
     pictures: z.object({ pause: text, play: text }),
-    /** The slice of a second picture at the edge of a panel: a button. */
     turnPicture: text,
   }),
-  // Describes the link *to* this locale, so it is read from the target
-  // locale's dictionary and stays in the language it names.
   localeSwitch: z.object({ label: text, ariaLabel: text }),
   home: z.object({
-    /** The h1: what he does, in one sentence. */
     headline: text,
     intro: text,
     seeProjects: text,
@@ -505,7 +497,6 @@ const dictionaryData: Record<Locale, Dictionary> = {
   },
 };
 
-// Parsed at module load, so a malformed entry fails `next build`.
 export const dictionaries = z.record(localeSchema, dictionarySchema).parse(dictionaryData);
 
 export function getDictionary(locale: Locale): Dictionary {

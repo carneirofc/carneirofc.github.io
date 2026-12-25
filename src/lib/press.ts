@@ -5,34 +5,23 @@ const PICTURE = {
   dark: ".edition-night",
   comic: ".edition-comic",
 };
-/** Layers per gesture (press.css): the key plate and a roller; two lights; cyan, magenta and the full picture. */
 const PLATES = { light: 2, dark: 2, comic: 3 };
-/** ms: the farthest picture starts this late, and later than PAGE there is no gesture. */
 const STAGGER = 220;
 const PAGE = 700;
 
 let presses = 0;
 let pressedAt = -Infinity;
-/** Ends each gesture still running, with its new picture in place. */
 const running = new Set<() => void>();
 
 const isLoaded = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 const load = (src: string) => Object.assign(new Image(), { src }).decode();
-/** Turning a phone swaps a plate's file and rejects its decode: then wait for the new
-    file. If none ever comes, the old picture stays. */
 const decode = (img: HTMLImageElement) =>
   img.decode().catch(async () => {
     if (isLoaded(img)) return;
     await new Promise((done) => img.addEventListener("load", done, { once: true }));
   });
-/** The first file of a computed background-image: `url()` or `image-set()`. */
 const fileOf = (image: string) => /url\("([^"]+)"/.exec(image)?.[1] ?? "";
 
-/**
- * Changes the edition: `commit` switches the page at once, then each picture on
- * screen is printed over the old one, nearest to `origin` first (press.css).
- * The old art stays until the new art is decoded, so no panel is ever empty.
- */
 export function changePlates(
   next: Edition,
   origin: { x: number; y: number },
@@ -42,10 +31,9 @@ export function changePlates(
   const pressed = (pressedAt = performance.now());
   for (const end of running) end();
 
-  // Hold what is on screen: `.held` for a <picture>, an inline image for the hero.
   const plates = [...document.querySelectorAll<HTMLElement>(".plate, .overplate")];
   for (const plate of plates) {
-    if (plate.querySelector(":scope > .held")) continue; // its art never came
+    if (plate.querySelector(":scope > .held")) continue;
     const old = [...plate.querySelectorAll<HTMLImageElement>(":scope > picture img")].find(
       (img) => img.offsetWidth > 0,
     );
@@ -54,11 +42,10 @@ export function changePlates(
   const hero = [...document.querySelectorAll<HTMLElement>(".hero-plate, .hero-breakout")];
   const pins = hero.map((layer) => getComputedStyle(layer).backgroundImage);
 
-  // Without this every link and button would fade to its new colour after the page.
   const { classList } = document.documentElement;
   classList.add("recolouring");
   commit();
-  void document.body.offsetWidth; // the new colours are final before transitions return
+  void document.body.offsetWidth;
   classList.remove("recolouring");
 
   for (const plate of plates) {
@@ -80,7 +67,6 @@ export function changePlates(
     hero.forEach((layer, i) => (layer.style.backgroundImage = pins[i] ?? ""));
     void print(
       hero,
-      // Settled, not loaded: the browser may pick another file (no AVIF, a new crop).
       Promise.allSettled(images.map((image) => load(fileOf(image)))),
       () => images,
       release,
@@ -95,7 +81,7 @@ export function changePlates(
     img?: HTMLImageElement,
   ) {
     await decoded;
-    if (press !== presses) return; // a later press owns the picture
+    if (press !== presses) return;
     const boxes = hosts.map((host) => host.getBoundingClientRect());
     const [box] = boxes;
     if (!box) return;
@@ -121,7 +107,6 @@ export function changePlates(
         bare?.cancel();
       },
     });
-    // The old cut-out is a little wider than the new one: out of sight once covered.
     if (moving) {
       bare = hosts[1]?.animate(
         { backgroundImage: ["none", "none"] },
@@ -131,11 +116,8 @@ export function changePlates(
   }
 }
 
-/** Whether pictures are changing, or are about to because the edition just did. */
 export const isPressing = () => running.size > 0 || performance.now() - pressedAt < 2 * PAGE;
 
-/** Lays a sheet of plates over each host and takes it off when they have stopped.
-    Returns false if nothing moves, as under reduced motion: then it ends at once. */
 function lay({
   hosts,
   img,
@@ -147,17 +129,14 @@ function lay({
   release,
 }: {
   hosts: HTMLElement[];
-  /** The new picture. An <img> hangs out of its plate; the hero's background fills its own. */
   img: HTMLImageElement | undefined;
   look: string;
   plates: number;
   images: string[];
   place?: string;
   delay: number;
-  /** Uncovers the new picture. */
   release: () => void;
 }): boolean {
-  // A live card may be leaning, which skews its outline: layout knows better there.
   const isLeaning = !!img?.closest(".live");
   const boxes = hosts.map((host) =>
     isLeaning
@@ -188,7 +167,6 @@ function lay({
   };
   running.add(end);
   const moves = sheets.flatMap((sheet) => sheet.getAnimations({ subtree: true }));
-  // Rejects when cancelled: by a newer press, which has already ended it, or by CSS.
   Promise.all(moves.map((move) => move.finished)).then(end, () => running.has(end) && end());
   return moves.length > 0;
 }

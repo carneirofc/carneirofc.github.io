@@ -2,10 +2,6 @@ import { getDictionary, htmlLang, localePath, type Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/metadata";
 import { getAbout, type Post } from "@/lib/posts";
 
-// schema.org JSON-LD for search engines. The Person and the WebSite get stable
-// `@id`s so every page's graph points at the same two nodes instead of
-// describing a new person each time — English and Portuguese pages included.
-
 const PERSON_ID = `${SITE_URL}/#person`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const CONTEXT = "https://schema.org";
@@ -38,12 +34,10 @@ function website(locale: Locale) {
   };
 }
 
-/** Home: the site and the person behind it. */
 export function homeJsonLd(locale: Locale) {
   return { "@context": CONTEXT, "@graph": [website(locale), person(locale)] };
 }
 
-/** About: a ProfilePage whose subject is the person. */
 export function aboutJsonLd(locale: Locale) {
   return {
     "@context": CONTEXT,
@@ -55,7 +49,6 @@ export function aboutJsonLd(locale: Locale) {
   };
 }
 
-/** A blog post; `image` is its social card, when there is one. */
 export function postJsonLd(post: Post, image?: string) {
   const about = getAbout(post.locale);
   return {

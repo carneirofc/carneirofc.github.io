@@ -20,14 +20,10 @@ export function HomePage({ locale }: { locale: Locale }) {
     <>
       <JsonLd data={homeJsonLd(locale)} />
 
-      {/* The splash: art only. The plate is a CSS background, not an <img>: it is
-          the LCP image, so it can't be lazy, and an eager hidden <img> would load
-          every edition. */}
       <div aria-hidden className="hero page">
         <Panel className="hero-panel" art={<div className="hero-plate" />}>
           <Depth scene={DEPTH.vanguard} />
         </Panel>
-        {/* Her horns, blade and grip again, unclipped, over the frame. */}
         <div className="hero-breakout" />
       </div>
 

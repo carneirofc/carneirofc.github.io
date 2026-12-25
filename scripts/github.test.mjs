@@ -16,7 +16,6 @@ const repo = (name, extra = {}) => ({
   ...extra,
 });
 
-/** Replace fetch with canned responses and record the calls. */
 function mockFetch(t, ...responses) {
   return t.mock.method(globalThis, "fetch", async () => responses.shift()).mock;
 }

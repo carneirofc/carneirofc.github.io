@@ -1,7 +1,3 @@
-/**
- * A schema.org JSON-LD block. `<` is escaped so a string in the data can never
- * close the script element early.
- */
 export function JsonLd({ data }: { data: object }) {
   return (
     <script

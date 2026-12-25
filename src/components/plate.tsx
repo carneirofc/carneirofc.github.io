@@ -3,12 +3,6 @@ import { cn } from "@/lib/ui";
 
 const PHONE = "(max-width: 719px)";
 
-/**
- * A place's first picture in all three editions. The inactive ones are
- * `display: none` and lazy, so the browser only downloads the one on screen.
- * `data-pictures` lists what the place turns through (src/lib/pictures.ts).
- * Decorative: empty alt.
- */
 export function Plate({
   place,
   eager = false,

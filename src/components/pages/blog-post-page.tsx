@@ -25,8 +25,6 @@ export function postMetadata(locale: Locale, slug: string): Metadata {
     title: post.title,
     description: post.excerpt,
   });
-  // check-translations.mjs guarantees the other locale exists, but only point
-  // hreflang at it when it really does.
   const alternates = getTranslation(post)
     ? base.alternates
     : { canonical: post.permalink, types: base.alternates?.types };

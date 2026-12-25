@@ -5,9 +5,6 @@ import { getAbout } from "@/lib/posts";
 import { getDictionary } from "@/lib/i18n";
 import { OG_SIZE, allOgCards, findOgCard, ogCardUrl, ogSlug, type OgCard } from "@/lib/og";
 
-// One social card per page, written to out/og/<locale>/<path>/card.png by the
-// static export. See src/lib/og.ts for the registry.
-
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
@@ -17,8 +14,6 @@ export function generateStaticParams(): Params[] {
   return allOgCards().map((card) => ({ slug: ogSlug(card) }));
 }
 
-// Satori reads TTF/OTF/WOFF (not WOFF2) and JPEG/PNG (not WebP/AVIF). Fonts are
-// static latin instances of the site's families, vendored with their licences.
 const ASSETS = join(process.cwd(), "assets");
 const asset = (path: string) => readFile(join(ASSETS, path));
 
@@ -35,7 +30,6 @@ const art = asset("og/stormkeep.jpg").then(
   (file) => `data:image/jpeg;base64,${file.toString("base64")}`,
 );
 
-// The night edition's palette (globals.css), resolved for Satori.
 const C = {
   page: "#0a0c13",
   face: "#04060d",
@@ -55,12 +49,10 @@ const layer = { position: "absolute", top: 0, left: 0, width: 1200, height: 630 
 function Card({ card, artSrc }: { card: OgCard; artSrc: string }) {
   const about = getAbout(card.locale);
   const tagline = getDictionary(card.locale).site.tagline;
-  // Same rule as the site: blackletter for short titles only.
   const short = card.title.length <= 30;
 
   return (
     <div style={{ ...layer, display: "flex", backgroundColor: C.page, fontFamily: "Zen" }}>
-      {/* Two panels with a slanted gutter: frame layer, then face layer. */}
       <div
         style={{
           ...layer,

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { localePath, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/ui";
 
-/** Links to each tag's /blog/tags/[tag]/ page; renders nothing for no tags. */
 export function TagLinks({
   locale,
   tags,

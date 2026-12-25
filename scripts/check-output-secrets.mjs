@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-/**
- * Build gate: the build's GITHUB_TOKEN (src/lib/github.ts) must not appear in
- * out/, which is published as is. Does nothing when no token is set.
- */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
