@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- ESLint now enforces rules that were only written in `AGENTS.md`: no new code
+  comments, no type assertions, no `fetch` in `useEffect`, no `basePath`, internal
+  links ending in `/`, and icons from `react-icons/lu`.
 - Every page opens the way Home does: its first panels land, also when a link is
   followed. Off under `prefers-reduced-motion` (ADR 0023).
 - Projects, posts, career chapters and the last panel of a page are live cards. A

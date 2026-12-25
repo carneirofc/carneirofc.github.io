@@ -1,0 +1,282 @@
+{
+  "eslint.config.mjs": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "instrumentation-client.js": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "next.config.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "scripts/apply-csp.mjs": {
+    "local/no-comments": {
+      "count": 16
+    }
+  },
+  "scripts/apply-csp.test.mjs": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "scripts/check-media-metadata.mjs": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "scripts/check-output-secrets.mjs": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "scripts/check-translations.mjs": {
+    "local/no-comments": {
+      "count": 8
+    }
+  },
+  "scripts/github.test.mjs": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/app/fonts.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "src/app/global-not-found.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/app/manifest.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "src/app/og/[...slug]/route.tsx": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "src/app/sitemap.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "src/components/career.tsx": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "src/components/depth.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/edition-picker.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "src/components/eyes-plate.tsx": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "src/components/json-ld.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/live-cards.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/locale-switch.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "src/components/mdx-content.tsx": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "src/components/nav-links.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/next-page.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/opener.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/pages/blog-index-page.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/pages/blog-post-page.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "src/components/pages/home-page.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "src/components/panel.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/pictures-switch.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/pictures-turner.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/plate.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/post-list.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "src/components/profile-links.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/components/project-panel.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "src/components/repo-stats.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "src/components/site-header.tsx": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "src/components/site-shell.tsx": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "src/components/tag-links.tsx": {
+    "local/no-comments": {
+      "count": 1
+    }
+  },
+  "src/lib/art.ts": {
+    "local/no-comments": {
+      "count": 21
+    }
+  },
+  "src/lib/depth-art.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "src/lib/depth.ts": {
+    "local/no-comments": {
+      "count": 11
+    }
+  },
+  "src/lib/feed.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "src/lib/github.ts": {
+    "local/no-comments": {
+      "count": 14
+    }
+  },
+  "src/lib/hero-art.ts": {
+    "local/no-comments": {
+      "count": 5
+    }
+  },
+  "src/lib/i18n.ts": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "src/lib/live.ts": {
+    "local/no-comments": {
+      "count": 2
+    }
+  },
+  "src/lib/locale.ts": {
+    "local/no-comments": {
+      "count": 7
+    }
+  },
+  "src/lib/metadata.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "src/lib/og.ts": {
+    "local/no-comments": {
+      "count": 9
+    }
+  },
+  "src/lib/pictures.ts": {
+    "local/no-comments": {
+      "count": 30
+    }
+  },
+  "src/lib/posts.ts": {
+    "local/no-comments": {
+      "count": 3
+    }
+  },
+  "src/lib/press.ts": {
+    "local/no-comments": {
+      "count": 19
+    }
+  },
+  "src/lib/structured-data.ts": {
+    "local/no-comments": {
+      "count": 6
+    }
+  },
+  "src/lib/theme.ts": {
+    "local/no-comments": {
+      "count": 4
+    }
+  },
+  "velite.config.ts": {
+    "local/no-comments": {
+      "count": 7
+    }
+  }
+}
