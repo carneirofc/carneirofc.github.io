@@ -1149,6 +1149,10 @@
     .contact-text .panel-text {
       padding: 2.5rem calc(var(--s) + 1rem) 2.5rem 2.5rem;
     }
+    /* The address stays on one line beside the slant, from the first two-column width. */
+    .contact-email {
+      font-size: min(1.75rem, 3.2vw - 0.75rem);
+    }
     .contact-art {
       --tl-x: var(--s);
       margin-left: calc(-1 * var(--s));
