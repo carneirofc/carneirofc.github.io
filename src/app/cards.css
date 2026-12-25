@@ -1,0 +1,169 @@
+/* ── Live cards ───────────────────────────────────────────────────────────
+   A `.live` card is one thing: it leans towards the pointer, is lit where the
+   pointer is and, with a `.card-link` in it, opens from anywhere. live.ts keeps
+   `--px` and `--py`, the pointer's place on the card. Unlayered, like
+   interactions.css. */
+.live {
+  --px: 0.5;
+  --py: 0.5;
+  --glow: var(--pink);
+  position: relative;
+}
+.live:nth-child(3n + 2),
+.chapter:nth-child(3n + 2) .live {
+  --glow: var(--cyan);
+}
+.live:nth-child(3n),
+.chapter:nth-child(3n) .live {
+  --glow: var(--lavender);
+}
+
+/* The link covers its card; other links stay on top of it. */
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.live a:not(.card-link, .next-page-link) {
+  position: relative;
+  z-index: 2;
+}
+/* A slanted card answers inside its frame only: its box overlaps its neighbour's. */
+.panel.live,
+.next-page.live {
+  pointer-events: none;
+}
+.panel.live > *,
+.next-page.live > *,
+.panel.live::before {
+  pointer-events: auto;
+}
+.panel.live .card-link::after {
+  clip-path: polygon(
+    var(--tl-x) var(--tl-y),
+    calc(100% - var(--tr-x)) var(--tr-y),
+    calc(100% - var(--br-x)) calc(100% - var(--br-y)),
+    var(--bl-x) calc(100% - var(--bl-y))
+  );
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .live {
+    --tilt: 3deg;
+    --grow: 1.006;
+    transition:
+      transform 0.45s var(--settle),
+      filter 0.45s var(--settle),
+      z-index 0s 0.3s;
+  }
+  .live:is(.post-entry, .project-index > li) {
+    --tilt: 1.2deg;
+    --grow: 1;
+  }
+
+  /* The frame lights up where the pointer is. */
+  .panel.live::before {
+    background:
+      radial-gradient(
+        circle 18rem at calc(var(--px) * 100%) calc(var(--py) * 100%),
+        var(--lit, #0000),
+        #0000
+      ),
+      var(--frame-ink);
+  }
+
+  /* An entry in a list has no panel until it is touched: then one is printed. */
+  .live:is(.post-entry, .project-index > li) {
+    isolation: isolate;
+  }
+  .live:is(.post-entry, .project-index > li)::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(-0.75 * var(--margin));
+    z-index: -1;
+    background:
+      linear-gradient(90deg, var(--glow), var(--lavender)) 0 0 / 100% 4px no-repeat,
+      var(--face);
+    clip-path: polygon(0 0, 0 0, -16px 100%, 0 100%);
+    transition: clip-path 0.45s var(--settle);
+  }
+
+  /* Titles slip off register, away from the light. */
+  .live :is(h2, h3) {
+    transition:
+      text-shadow 0.3s var(--settle),
+      translate 0.3s var(--settle);
+  }
+
+  /* Lit: by the keyboard here, by the pointer below. The nearest edge comes
+     forward, so the card never slips from under the pointer. */
+  .live:has(:focus-visible) {
+    --lit: var(--glow);
+    z-index: 3;
+    filter: drop-shadow(6px 6px 0 var(--glow));
+    transition-delay: 0s;
+  }
+  .live:is(.post-entry, .project-index > li):has(:focus-visible)::before {
+    clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  }
+  @media (hover: hover) {
+    .live:hover {
+      --lit: var(--glow);
+      z-index: 3;
+      transform: perspective(1100px) rotateX(calc((var(--py) - 0.5) * var(--tilt)))
+        rotateY(calc((0.5 - var(--px)) * var(--tilt))) scale(var(--grow));
+      filter: drop-shadow(
+        calc((0.5 - var(--px)) * 10px) calc((0.5 - var(--py)) * 6px + 6px) 0 var(--glow)
+      );
+      transition:
+        transform 0.16s ease-out,
+        filter 0.16s ease-out;
+    }
+    .live:is(.post-entry, .project-index > li):hover::before {
+      clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+    }
+    /* Gothic type only: small plain type would just look blurred. */
+    .live:hover .title-md {
+      text-shadow:
+        calc((0.5 - var(--px)) * 7px) calc((0.5 - var(--py)) * 5px) 0
+          color-mix(in srgb, var(--cyan) 45%, transparent),
+        calc((var(--px) - 0.5) * 7px) calc((var(--py) - 0.5) * 5px) 0
+          color-mix(in srgb, var(--pink) 40%, transparent);
+    }
+    /* Not a title that is the link: moved, it would hold the link's cover. */
+    .live:hover :is(h2, h3):not(:has(a)) {
+      translate: calc((var(--px) - 0.5) * 10px) calc((var(--py) - 0.5) * 6px);
+    }
+  }
+
+  /* Pressed, the whole card is stamped onto the page, on touch too. */
+  .live:has(.card-link:active, .next-page-link:active) {
+    transform: scale(0.985);
+    filter: none;
+    transition: none;
+  }
+
+  /* Cards swing into place as they are scrolled to. Always readable: nothing fades. */
+  @supports (animation-timeline: view()) {
+    .project-panel,
+    .chapter > .panel,
+    .next-page {
+      --swing: -1;
+      animation: card-swing linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0px entry 260px;
+    }
+    .project-panel:nth-child(even),
+    .chapter:nth-child(even) > .panel {
+      --swing: 1;
+    }
+  }
+}
+
+@keyframes card-swing {
+  from {
+    translate: calc(var(--swing) * 48px) 56px;
+    rotate: calc(var(--swing) * 2.5deg);
+  }
+}

@@ -1,0 +1,224 @@
+/* ── Interactions ─────────────────────────────────────────────────────────
+   What answers a pointer, a key or a press (docs/adr/0023). Unlayered, so it
+   outranks the component rules it builds on. Art itself never moves: halftone
+   shimmers between device pixels. */
+
+/* Colour only, so it stays under reduced motion. Not on paper: a printout could
+   catch a link halfway between its screen colour and black. */
+@media screen {
+  .link,
+  .post-link,
+  .nav-link,
+  .wordmark,
+  .next-page-link,
+  .chapter-text a,
+  .prose a {
+    transition: var(--quick) ease-out;
+    transition-property: color, text-decoration-color;
+  }
+  .button {
+    transition: var(--quick) ease-out;
+    transition-property: color, background-color;
+  }
+  .edition-option::after,
+  .pictures-switch::after,
+  .chapter h3::before {
+    transition:
+      background-color var(--quick) ease-out,
+      color var(--quick) ease-out;
+  }
+  /* A new edition recolours the page at once (press.ts): nothing may trail behind. */
+  .recolouring *,
+  .recolouring ::before,
+  .recolouring ::after {
+    transition: none !important;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* ── Buttons: ink is wiped off at a slant while the stamp lifts ─────── */
+  .button {
+    position: relative;
+    background: linear-gradient(105deg, var(--face) 50%, var(--accent) 50%) 100% 0 / 250% 100%
+      no-repeat;
+    transition:
+      color var(--quick) ease-out,
+      background-position 0.32s var(--settle),
+      translate 0.18s var(--settle),
+      box-shadow 0.18s var(--settle);
+  }
+  .button svg {
+    transition:
+      rotate 0.3s var(--settle),
+      scale 0.3s var(--settle);
+  }
+  .button:focus-visible {
+    translate: -2px -2px;
+    box-shadow: 5px 5px 0 var(--text);
+  }
+
+  /* ── Links: a marker is drawn under the words ─────────────────────────
+     Each ink keeps the pink words on it at 4.5:1 or better. */
+  :root {
+    --marker: #c9f1ff;
+  }
+  [data-theme="dark"] {
+    --marker: #3a1f4d;
+  }
+  [data-theme="comic"] {
+    --marker: #ffe680;
+  }
+  [data-theme="comic"] :is(.intro, .opener-title, .post-head) {
+    --marker: var(--face); /* their paper is already yellow */
+  }
+  .link,
+  .post-link,
+  .chapter-text a,
+  .prose a {
+    background: linear-gradient(var(--marker), var(--marker)) var(--from-x, 0px) 100% / 0 42%
+      no-repeat;
+    transition:
+      color var(--quick) ease-out,
+      text-decoration-color var(--quick) ease-out,
+      background-size 0.3s var(--settle);
+  }
+  :is(.link, .post-link, .chapter-text a, .prose a):focus-visible {
+    background-size: var(--words, 100%) 42%;
+  }
+  /* Under the words only: an icon takes 1em and the gap. */
+  .link:has(> svg) {
+    --words: calc(100% - 1.4em);
+  }
+  .link:has(> svg:not(.leads-on, .leads-out)) {
+    --from-x: 1.4em;
+  }
+  .link svg,
+  .nav-link svg,
+  .pictures-switch svg {
+    transition:
+      rotate 0.3s var(--settle),
+      scale 0.3s var(--settle),
+      translate 0.22s var(--settle);
+  }
+
+  /* The current page's underline, drawn from the left on the others. */
+  .nav-link:not([aria-current]) {
+    background: linear-gradient(var(--pink), var(--pink)) 0 calc(50% + 0.85em) / 0 3px no-repeat;
+    transition:
+      color var(--quick) ease-out,
+      background-size 0.25s var(--settle);
+  }
+  .nav-link:not([aria-current]):focus-visible {
+    background-size: 100% 3px;
+  }
+
+  /* Big gothic type slips off register, like a badly aligned plate. */
+  .wordmark,
+  .next-page-link {
+    text-shadow:
+      0 0 0 transparent,
+      0 0 0 transparent;
+    transition:
+      color var(--quick) ease-out,
+      text-shadow 0.22s var(--settle);
+  }
+  :is(.wordmark, .next-page-link):focus-visible {
+    text-shadow:
+      -2px 1px 0 color-mix(in srgb, var(--cyan) 55%, transparent),
+      2px -1px 0 color-mix(in srgb, var(--pink) 45%, transparent);
+  }
+
+  /* An arrow leans the way it leads. */
+  .leads-on,
+  .leads-back,
+  .leads-out {
+    transition: translate 0.22s var(--settle);
+  }
+  a:focus-visible > .leads-on {
+    translate: 0.25em 0;
+  }
+  a:focus-visible > .leads-back {
+    translate: -0.25em 0;
+  }
+  a:focus-visible > .leads-out {
+    translate: 0.16em -0.16em;
+  }
+
+  /* Not on touch, where hover sticks after a tap. */
+  @media (hover: hover) {
+    .button:hover {
+      background-position: 0 0;
+      translate: -2px -2px;
+      box-shadow: 5px 5px 0 var(--text);
+    }
+    /* Still covers where the button was, or its far edge would flicker. */
+    .button:hover::before {
+      content: "";
+      position: absolute;
+      inset: 0 -4px -4px 0;
+    }
+    .button:hover svg {
+      rotate: -10deg;
+      scale: 1.2;
+    }
+
+    :is(.link, .post-link, .chapter-text a, .prose a):hover {
+      background-size: var(--words, 100%) 42%;
+    }
+    :is(.link, .nav-link):hover svg:not([class*="leads-"]) {
+      rotate: -10deg;
+      scale: 1.2;
+    }
+    .pictures-switch:hover svg {
+      scale: 1.2;
+    }
+    .nav-link:not([aria-current]):hover {
+      background-size: 100% 3px;
+    }
+    :is(.wordmark, .next-page-link):hover {
+      text-shadow:
+        -2px 1px 0 color-mix(in srgb, var(--cyan) 55%, transparent),
+        2px -1px 0 color-mix(in srgb, var(--pink) 45%, transparent);
+    }
+    a:hover > .leads-on {
+      translate: 0.25em 0;
+    }
+    a:hover > .leads-back {
+      translate: -0.25em 0;
+    }
+    a:hover > .leads-out {
+      translate: 0.16em -0.16em;
+    }
+
+    .chapter .panel:hover h3::before {
+      color: var(--glow);
+    }
+  }
+
+  /* The press comes last: it lands in one frame, on touch too. */
+  .button:active {
+    translate: 3px 3px;
+    box-shadow: none;
+    transition: none;
+  }
+  /* From lifted to pressed is 5px, plus the border. */
+  .button:active::before {
+    inset: -7px 0 0 -7px;
+  }
+  .link:active svg,
+  .pictures-switch:active svg {
+    scale: 0.85;
+  }
+}
+
+/* Gradients keep their own colours here, so they would hide the system's. */
+@media (forced-colors: active) {
+  .button,
+  .link,
+  .post-link,
+  .nav-link.nav-link.nav-link,
+  .chapter-text a,
+  .prose a {
+    background-image: none;
+  }
+}

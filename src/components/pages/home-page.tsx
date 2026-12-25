@@ -48,11 +48,11 @@ export function HomePage({ locale }: { locale: Locale }) {
         </Panel>
         <Panel className="intro-art" art={<Plate place={ART.home.intro} />} />
         {latest && (
-          <Panel className="intro-post">
+          <Panel live className="intro-post">
             <section className="panel-text">
               <h2 className="title-md">{t.home.latestPosts}</h2>
               <p>
-                <Link href={latest.permalink} className="post-link">
+                <Link href={latest.permalink} className="post-link card-link">
                   {latest.title}
                 </Link>
                 <time dateTime={latest.date} className="muted">
@@ -61,7 +61,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               </p>
               <Link href={localePath(locale, "/blog/")} className="link">
                 {t.home.allPosts}
-                <LuArrowRight aria-hidden />
+                <LuArrowRight aria-hidden className="leads-on" />
               </Link>
             </section>
           </Panel>
@@ -77,7 +77,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           <h2 className="title-lg">{t.home.featuredProjects}</h2>
           <Link href={localePath(locale, "/projects/")} className="link">
             {t.home.allProjects}
-            <LuArrowRight aria-hidden />
+            <LuArrowRight aria-hidden className="leads-on" />
           </Link>
         </div>
         <FeaturedProjects locale={locale} heading="h3" limit={3} />

@@ -32,7 +32,7 @@ export function BlogTagPage({ locale, tag }: { locale: Locale; tag: string }) {
       posts={posts}
       nav={
         <Link href={localePath(locale, "/blog/")} className="link">
-          <LuArrowLeft aria-hidden />
+          <LuArrowLeft aria-hidden className="leads-back" />
           {t.blog.backToAll}
         </Link>
       }

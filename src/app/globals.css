@@ -3,6 +3,8 @@
 @source "../**/*.{ts,tsx}";
 @import "./edition-picker.css" layer(components);
 @import "./press.css";
+@import "./interactions.css";
+@import "./cards.css";
 
 /* ── Tokens ──────────────────────────────────────────────────────────────
    Light = print edition, dark = night, comic = a 1990s colour comic. The art
@@ -27,6 +29,9 @@
   --margin: 24px;
   --frame: 4px;
   --page-max: 1440px;
+
+  --quick: 0.14s;
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 [data-theme="dark"] {
@@ -171,7 +176,8 @@
     font-weight: 700;
     box-shadow: 3px 3px 0 var(--text);
   }
-  /* A stamp: pressing drops it onto the page in one frame, no easing. */
+  /* A stamp: pressing drops it onto the page in one frame, no easing. Letting go
+     lifts it off again (interactions.css). */
   .button:active {
     position: relative;
     translate: 3px 3px;
@@ -1395,9 +1401,10 @@
 }
 
 /* ── Motion ───────────────────────────────────────────────────────────────
-   Three moments, all optional: Home's panels land on load, the eyes open on
+   Three moments, all optional: a page's opening panels land, the eyes open on
    scroll, a new edition is printed over the old one (press.css). Only transforms
-   and clip paths move, so everything is painted and readable from the first frame. */
+   and clip paths move, so everything is painted and readable from the first frame.
+   What answers a pointer or a key is in interactions.css (docs/adr/0023). */
 @property --tl-y {
   syntax: "<length>";
   inherits: true;
@@ -1430,11 +1437,29 @@
   }
 
   .hero,
-  .tier-intro > * {
-    animation: panel-land 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  .tier-intro > *,
+  .opener > *,
+  .library-art,
+  .contact > *,
+  .post-head {
+    animation: panel-land 0.55s var(--settle) backwards;
   }
-  .hero {
+  .hero,
+  .opener-art,
+  .library-art {
     --from: -36px 0;
+  }
+  .opener-title,
+  .contact-text,
+  .post-head {
+    --from: 0 44px;
+  }
+  .opener-title,
+  .contact-art {
+    animation-delay: 0.08s;
+  }
+  .contact-art {
+    --from: 44px 0;
   }
   .tier-intro > * {
     --from: 0 44px;

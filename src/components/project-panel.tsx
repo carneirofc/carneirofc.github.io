@@ -11,10 +11,10 @@ export function ProjectLinks({ project, locale }: { project: ProjectEntry; local
   const repo = repoFromHref(project.href);
   return (
     <div className="project-links">
-      <a href={project.href} target="_blank" rel="noopener noreferrer" className="link">
+      <a href={project.href} target="_blank" rel="noopener noreferrer" className="link card-link">
         {project.linkLabel}
         <span className="sr-only">: {project.name}</span>
-        <LuArrowUpRight aria-hidden />
+        <LuArrowUpRight aria-hidden className="leads-out" />
       </a>
       {project.docsHref && (
         <a href={project.docsHref} target="_blank" rel="noopener noreferrer" className="link">
@@ -56,7 +56,7 @@ export function FeaturedProjects({
   return (
     <div className="featured">
       {featured.map(({ project, place }) => (
-        <Panel key={project.name} className="project-panel" art={<Plate place={place} />}>
+        <Panel key={project.name} live className="project-panel" art={<Plate place={place} />}>
           <article className="project-label">
             <Heading className="title-md">{project.name}</Heading>
             <p>{project.description}</p>

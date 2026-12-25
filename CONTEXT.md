@@ -23,6 +23,7 @@ each choice — including the alternatives that lost — is in
 | GitHub stats    | Fetched at build time, optional                         | [0013](./docs/adr/0013-github-stats-at-build-time.md)                                                                      |
 | Security policy | CSP `<meta>` with script hashes, added after the build  | [0014](./docs/adr/0014-csp-meta-tags-from-a-post-build-step.md)                                                            |
 | Packages        | pnpm; install scripts allow-listed, no sibling checkout | [0011](./docs/adr/0011-pnpm-with-linked-ui-sibling.md), [0022](./docs/adr/0022-no-shared-ui-dependency.md)                 |
+| Motion          | Panels land, art is printed, controls ease              | [0018](./docs/adr/0018-a-comic-edition-and-a-press.md), [0023](./docs/adr/0023-motion-between-the-big-moments.md)          |
 
 Build order is always **Velite first, Next second** (`pnpm run build`): the app
 imports `#site/content` → `.velite/`, which does not exist until Velite runs.
