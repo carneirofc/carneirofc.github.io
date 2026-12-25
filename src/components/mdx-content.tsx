@@ -18,8 +18,7 @@ function getMDXComponent(code: string): MDXComponent {
     if (typeof exported !== "function") {
       throw new Error("Velite MDX code did not export a default component");
     }
-    // The one permitted boundary cast (AGENTS.md): a compiled component's props
-    // can't be checked at runtime, only that it is a function.
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- a compiled component's props can't be checked at runtime, only that it is a function
     component = exported as MDXComponent;
     componentCache.set(code, component);
   }
