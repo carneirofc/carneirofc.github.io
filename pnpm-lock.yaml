@@ -170,9 +170,6 @@ importers:
 
   .:
     dependencies:
-      '@carneirofc/ui':
-        specifier: link:../deedlit.dev.ui/deedlit.dev.ui
-        version: link:../deedlit.dev.ui/deedlit.dev.ui
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
