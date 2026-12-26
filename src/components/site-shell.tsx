@@ -14,11 +14,6 @@ import {
 } from "@/lib/theme";
 import "@/app/globals.css";
 
-// Sets the edition before first paint. On Home it also starts the hero plate
-// early and keeps the cut-out (horns, blade, grip) back until the plate is
-// ready, so she never appears in pieces. Until the picker hydrates its choices
-// are answered here. So is the button that pauses the pictures, always: its
-// state is `html[data-pictures]`, which CSS and pictures.ts read.
 const themeInitScript = `
 (() => {
   try {
@@ -59,7 +54,6 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className={`${display.variable} ${text.variable} ${mono.variable}`}>
-        {/* First tab stop: jump past the header nav. */}
         <a href="#main" className="skip-link">
           {getDictionary(locale).nav.skipToContent}
         </a>

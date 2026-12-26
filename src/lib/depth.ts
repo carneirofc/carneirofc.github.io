@@ -1,20 +1,17 @@
 import type { DepthScene } from "@/lib/depth-art";
 
-/** File-name parts per `data-theme`. An edition not listed here is its own name, in WebP. */
-const EDITIONS: Record<string, readonly [name: string, ext: string]> = {
+const EDITION_FILES: Record<string, readonly [name: string, ext: string]> = {
   dark: ["night", "avif"],
   light: ["print", "webp"],
 };
 const STILL = "(prefers-reduced-motion: reduce), (forced-colors: active)";
-/** The camera is a critically damped spring: heavy, and it never overshoots. */
-const SPRING = 4.2;
-const ARRIVAL = 6500;
+const CRITICALLY_DAMPED_SPRING = 4.2;
+const ARRIVAL_MS = 6500;
 const INK = "#0b0910";
+const SOFT_RIM_COATS = [0.65, 0.5, 0.35];
 
-/** Repeatable scatter, 0 to 1. */
-const scatter = (i: number) => Math.abs(Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1;
+const repeatableScatter = (i: number) => Math.abs(Math.sin(i * 127.1 + 3.7) * 43758.5453) % 1;
 
-/** Snow and embers on their own small canvas; every flake's place follows from the time alone. */
 function weather(near: boolean, night: boolean) {
   const canvas = document.createElement("canvas");
   const pen = canvas.getContext("2d");
@@ -40,20 +37,19 @@ function weather(near: boolean, night: boolean) {
     for (let i = 0; i < count; i++) {
       const n = i * 5 + (near ? 500 : 0);
       const ember = i % 4 === 3;
-      const pace = (near ? 58 : 32) * (0.7 + 0.6 * scatter(n));
+      const pace = (near ? 58 : 32) * (0.7 + 0.6 * repeatableScatter(n));
       const run = height + 60;
-      const fallen = (seconds * pace + scatter(n + 1) * run) % run;
-      const lap = Math.floor((seconds * pace + scatter(n + 1) * run) / run);
+      const fallen = (seconds * pace + repeatableScatter(n + 1) * run) % run;
+      const lap = Math.floor((seconds * pace + repeatableScatter(n + 1) * run) / run);
       const sway = 14 * Math.sin(seconds * 0.6 + i * 2.1);
-      const x = scatter(n + 2 + lap * 0.37) * (width + 200) - 200 + fallen * 0.42 + sway;
+      const x = repeatableScatter(n + 2 + lap * 0.37) * (width + 200) - 200 + fallen * 0.42 + sway;
       const y = ember ? height + 30 - fallen : fallen - 30;
-      const grain = bulk * (0.7 + 0.7 * scatter(n + 3));
+      const grain = bulk * (0.7 + 0.7 * repeatableScatter(n + 3));
       const wide = grain * 3;
       const long = grain * (ember ? 3 : 7);
       pen.setTransform(scale, 0, 0, scale, (x + left) * scale, (y + top) * scale);
       pen.rotate(ember ? seconds * 0.8 + i : -0.85 + 0.25 * Math.sin(seconds * 0.5 + i));
       if (!night) {
-        // Scraps of paper and flecks of ash.
         pen.fillStyle = ember ? INK : "#fff";
         flake(wide / 2, long / 2);
       } else if (ember) {
@@ -63,21 +59,14 @@ function weather(near: boolean, night: boolean) {
         pen.fillStyle = `rgb(255 150 70 / ${fade})`;
         flake(wide / 2.4, wide / 2.4);
       } else {
-        // Three thin coats: soft at the rim, like the painted snow.
         pen.fillStyle = `rgb(178 196 212 / ${near ? 0.15 : 0.22})`;
-        for (const coat of [0.65, 0.5, 0.35]) flake(wide * coat, long * coat);
+        for (const coat of SOFT_RIM_COATS) flake(wide * coat, long * coat);
       }
     }
   }
   return { canvas, draw, depth: near ? 1.6 : 0.1 };
 }
 
-/**
- * Moves a picture's cut layers like a paper theatre behind its panel. The panel
- * is the plane at depth 0; `root` holds three planes: behind her, her, the air
- * in front. Nothing is loaded or shown until the still picture is up, and a
- * file that fails to load leaves the still picture alone.
- */
 export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
   const listening = new AbortController();
   const { signal } = listening;
@@ -86,31 +75,30 @@ export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
   let layers: { el: HTMLElement; depth: number; move: string }[] = [];
   let air: ReturnType<typeof weather>[] = [];
   let shown = "";
-  let load = 0;
+  let latestLoad = 0;
   let onScreen = false;
   let travel = 0;
-  let snap = 1;
+  let stepsPerCssPx = 1;
   let frame = 0;
   let last = 0;
-  let born = 0;
+  let arrivedAt = 0;
   const pointer = { x: 0, y: 0 };
   const eye = { x: 0, y: 0, vx: 0, vy: 0 };
 
-  /** Runs while the picture is on screen; the browser stops it in a hidden tab. */
   function step(now: number) {
     const dt = Math.min(now - last, 40) / 1000;
     last = now;
-    const arriving = Math.min((now - born) / ARRIVAL, 1);
+    const arriving = Math.min((now - arrivedAt) / ARRIVAL_MS, 1);
     const drift = 0.75 * Math.sin(Math.PI * arriving) ** 2;
     const box = root.getBoundingClientRect();
     const scrolled = Math.min(Math.max(-box.top / box.height, 0), 1);
     const dx = Math.max(-1, Math.min(1, pointer.x - drift + 0.5 * scrolled)) - eye.x;
     const dy = 0.4 * pointer.y + scrolled - eye.y;
-    eye.vx += (dx * SPRING - 2 * eye.vx) * SPRING * dt;
-    eye.vy += (dy * SPRING - 2 * eye.vy) * SPRING * dt;
+    eye.vx += (dx * CRITICALLY_DAMPED_SPRING - 2 * eye.vx) * CRITICALLY_DAMPED_SPRING * dt;
+    eye.vy += (dy * CRITICALLY_DAMPED_SPRING - 2 * eye.vy) * CRITICALLY_DAMPED_SPRING * dt;
     eye.x += eye.vx * dt;
     eye.y += eye.vy * dt;
-    const place = (v: number) => Math.round(v * snap) / snap;
+    const place = (v: number) => Math.round(v * stepsPerCssPx) / stepsPerCssPx;
     for (const layer of layers) {
       const reach = -layer.depth * travel;
       const move = `translate3d(${place(eye.x * reach)}px,${place(eye.y * reach)}px,0)`;
@@ -127,13 +115,17 @@ export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
     frame = onScreen && layers.length > 0 ? requestAnimationFrame(step) : 0;
   }
 
+  function abandonPendingLoad() {
+    latestLoad++;
+  }
+
   function clear() {
     cancelAnimationFrame(frame);
     frame = 0;
     layers = [];
     air = [];
     shown = "";
-    load++; // whatever is still loading arrives too late
+    abandonPendingLoad();
     delete root.dataset.live;
     for (const plane of [behind, front, before]) plane?.replaceChildren();
   }
@@ -148,9 +140,9 @@ export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
     clear();
     if (!crop?.boxes || !onScreen) return;
     shown = wanted;
-    const current = load;
+    const current = latestLoad;
     const { boxes, suffix } = crop;
-    const [edition, ext] = EDITIONS[theme] ?? [theme, "webp"];
+    const [edition, ext] = EDITION_FILES[theme] ?? [theme, "webp"];
     const cuts = scene.layers.map((layer, i) => {
       const img = new Image();
       const [left, top, width, height] = boxes[i];
@@ -165,17 +157,16 @@ export function playDepth(root: HTMLElement, scene: DepthScene): () => void {
     } catch {
       return;
     }
-    if (load !== current) return;
+    if (latestLoad !== current) return;
     for (const cut of cuts) (cut.front ? front : behind).append(cut.el);
     air = [weather(false, theme === "dark"), weather(true, theme === "dark")];
     behind.append(air[0].canvas);
     before.append(air[1].canvas);
     layers = cuts;
     travel = crop.travel;
-    // Halftone dots shimmer between device pixels; only the painting moves freely.
-    snap = theme === "dark" ? 50 : window.devicePixelRatio;
+    stepsPerCssPx = theme === "dark" ? 50 : window.devicePixelRatio;
     eye.x = eye.y = eye.vx = eye.vy = 0;
-    born ||= performance.now(); // one arrival per visit, not per edition
+    arrivedAt ||= performance.now();
     root.dataset.live = "";
     wake();
   }

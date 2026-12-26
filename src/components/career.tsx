@@ -5,8 +5,6 @@ import { Plate } from "@/components/plate";
 import { ART } from "@/lib/art";
 import { cn } from "@/lib/ui";
 
-// Components used by content/about*.mdx. MDX hands them untyped props, so each
-// one parses what it needs.
 const chapterProps = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
@@ -14,7 +12,6 @@ const chapterProps = z.object({
 });
 const careerProps = z.object({ children: z.custom<ReactNode>() });
 
-/** The career as a run of chapters, oldest first, under one establishing shot. */
 export function Career(props: Record<string, unknown>) {
   const { children } = careerProps.parse(props);
   return (
@@ -25,7 +22,6 @@ export function Career(props: Record<string, unknown>) {
   );
 }
 
-/** One chapter. The numeral is a CSS counter: the order is the information. */
 export function Chapter(props: Record<string, unknown>) {
   const { id, title, children } = chapterProps.parse(props);
   const place = ART.chapters[id];

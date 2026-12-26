@@ -3,7 +3,6 @@ import { NotFoundPage } from "@/components/pages/not-found-page";
 import { SiteShell } from "@/components/site-shell";
 import { getDictionary } from "@/lib/i18n";
 
-// GitHub Pages serves one 404.html for every locale, so it is English.
 const t = getDictionary("en");
 
 export const metadata: Metadata = {

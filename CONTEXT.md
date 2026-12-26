@@ -55,6 +55,10 @@ Unmatched URLs get `src/app/global-not-found.tsx` (behind
 for a `not-found.tsx` to render in. GitHub Pages serves one `404.html` for
 every path, so it is English.
 
+`src/app/manifest.ts` does not make the site an installable app: it only gives
+platforms that read a manifest the name, icons and colours. One file serves both
+languages, so it is English.
+
 ## Invariants
 
 These are enforced by tooling, not by discipline. Breaking one fails the build.
@@ -73,13 +77,16 @@ These are enforced by tooling, not by discipline. Breaking one fails the build.
 - **Tags are URL-safe by construction.** The Velite schema requires
   `/^[a-z0-9-]+$/`, so a tag maps 1:1 onto `/blog/tags/[tag]/`.
 - **Fonts are self-hosted.** `next/font` loads Grenze Gotisch (short titles),
-  Zen Kaku Gothic New (everything read or clicked) and IBM Plex Mono (code) from
+  Zen Kaku Gothic New (everything read or clicked) and IBM Plex Mono (code, so it
+  is not preloaded) from
   `assets/fonts/`. Nothing is fetched from Google at runtime. The social
-  cards need raw font files (Satori reads WOFF, not WOFF2), so static latin
+  cards need raw files (Satori reads WOFF, not WOFF2, and JPEG or PNG, not WebP or
+  AVIF), so static latin
   instances live in `assets/fonts/` with their OFL licences.
 - **Art plates are cropped, never scaled.** Print plates are 1-bit halftone and
   comic plates are colour screens, both at exactly twice their CSS size; any other size turns the dots to moiré. A plate
-  must be at least as wide as its widest panel, and `src/lib/art.ts`
+  must be at least as large as the largest panel that shows it (1440x420 for a page
+  opener, 871x300 for a project, 626x200 for a career chapter), and `src/lib/art.ts`
   records its CSS size and which page, project or chapter shows it. All pictures of
   one place share that size. Only the active edition's
   file is downloaded (ADR 0016), plus another's once a visitor reaches for it in
@@ -94,15 +101,28 @@ These are enforced by tooling, not by discipline. Breaking one fails the build.
 - **Depth layers lie over a still picture.** Home's hero loads its layers after
   the plate, from the boxes in `src/lib/depth-art.ts`, and the plate alone must
   always be enough. New hero art needs new layers or no `<Depth>` (ADR 0019).
+  Depth 0 is the panel's own plane and negative lies behind it. The first crop whose
+  media query matches wins, and a crop without boxes keeps the still picture.
+- **Live cards are measured from layout.** A `.live` card may be leaning, which skews
+  `getBoundingClientRect()`, so `press.ts` and `pictures.ts` use layout offsets there
+  and `live.ts` measures a card once, before it leans. `pictures.ts` tracks the pointer
+  itself: `:hover` sticks after a tap, and misses a panel under its neighbour's link.
 - **Every page has a social card.** `pageMetadata()` links
   `/og/<locale><path>card.png`; `src/lib/og.ts` lists which cards exist, and the
   `src/app/og/[...slug]` route handler renders them at build time. A new route
-  needs an entry there too, or its `og:image` is a 404.
+  needs an entry there too, or its `og:image` is a 404. Next replaces a layout's
+  `openGraph` and `twitter` instead of merging them, so a page that doesn't send
+  complete ones through `pageMetadata()` inherits Home's title and URL.
+- **Dates are content dates.** `lastmod` in the sitemap and `lastBuildDate` in the
+  feeds come from post dates, never from the build. A page without a date has no
+  `lastmod`, and an unchanged feed stays byte-identical across deploys.
 - **No third-party requests.** Visitors' browsers only contact the site's own
   origin. The project cards' GitHub stats are fetched during the build,
   Zod-parsed, and left out when GitHub is unreachable; the page is complete
   without them. A `GITHUB_TOKEN` used for that must not reach `out/`
-  (`scripts/check-output-secrets.mjs`).
+  (`scripts/check-output-secrets.mjs`), so it never gets a `NEXT_PUBLIC_` name, which
+  Next inlines into the client bundle. The fetch's timeout has to stay well under the
+  60 s after which Next gives up on a page.
 - **Every page has a Content Security Policy.** `scripts/apply-csp.mjs` adds it
   to the HTML in `out/` and fails the build on a page it can't cover, or that
   has something the policy blocks: inline event handlers, `javascript:` URLs,
@@ -114,12 +134,16 @@ These are enforced by tooling, not by discipline. Breaking one fails the build.
 
 Locale is derived from the filename: `foo.mdx` is English, `foo.pt-br.mdx` is
 Portuguese, and translations share the base slug. Velite's transform turns that
-into `locale`, `slug`, and `permalink` fields.
+into `locale`, `slug`, and `permalink` fields. The rehype plugin in
+`velite.config.ts` edits the tree in place, so its hast schema is only there for the
+type: parsing would hand the plugin a copy.
 
 UI strings and the projects list are code, not content — they live in
 `src/lib/i18n.ts` as a `Dictionary` per locale, validated against
 `dictionarySchema` at module load so a malformed entry fails the build. Prose (bio, posts) is
-content, in `content/`.
+content, in `content/`. Client components take their strings as props and import
+locale helpers from `src/lib/locale.ts`: importing `i18n.ts` would ship every string
+to the browser.
 
 ## Known constraints
 

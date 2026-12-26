@@ -1,48 +1,38 @@
 import { EYES } from "@/lib/art";
 
-const LAST = EYES.plates.length - 1;
-const FRAMES = 16; // the panel's bleed: twice its frame on each side
-/**
- * Ratios between 1x and 2x, as [above, up to, plate size per CSS px]. There a
- * print dot is even only at 1.4 to 1.95 device px per plate px.
- */
-const RATIOS = [
-  [1.02, 1.18, 0.58],
-  [1.18, 1.35, 0.66],
-  [1.35, 1.55, 0.79],
-  [1.55, 1.77, 0.92],
+const LAST = EYES.platesInCssPx.length - 1;
+const PANEL_BLEED = 16;
+const FRACTIONAL_PIXEL_RATIOS = [
+  { above: 1.02, to: 1.18, platePxPerCssPx: 0.58 },
+  { above: 1.18, to: 1.35, platePxPerCssPx: 0.66 },
+  { above: 1.35, to: 1.55, platePxPerCssPx: 0.79 },
+  { above: 1.55, to: 1.77, platePxPerCssPx: 0.92 },
 ] as const;
 
-/** The windows a dot plate serves: those that show it at full size or a little smaller. */
-const upTo = (plate: number, times = 1) =>
-  `(max-width: ${Math.floor(plate / times) - EYES.overhang - FRAMES}px)`;
+const windowsUpTo = (plate: number, platePxPerCssPx = 1) =>
+  `(max-width: ${Math.floor(plate / platePxPerCssPx) - EYES.overhang - PANEL_BLEED}px)`;
 
-/** 1-bit dots also beat against the screen's own grid; colour screens don't. */
 const media = {
-  comic: (plate: number) => upTo(plate),
+  comic: (plate: number) => windowsUpTo(plate),
   print: (plate: number) =>
     [
-      `(max-resolution: 1.02dppx) and ${upTo(plate)}`,
-      ...RATIOS.map(
-        ([above, to, times]) =>
-          `(min-resolution: ${above}dppx) and (max-resolution: ${to}dppx) and ${upTo(plate, times)}`,
+      `(max-resolution: 1.02dppx) and ${windowsUpTo(plate)}`,
+      ...FRACTIONAL_PIXEL_RATIOS.map(
+        ({ above, to, platePxPerCssPx }) =>
+          `(min-resolution: ${above}dppx) and (max-resolution: ${to}dppx) and ${windowsUpTo(plate, platePxPerCssPx)}`,
       ),
-      `(min-resolution: 1.77dppx) and ${upTo(plate)}`,
+      `(min-resolution: 1.77dppx) and ${windowsUpTo(plate)}`,
     ].join(", "),
 };
 
-/**
- * The eyes on Home, in all three editions. Unlike <Plate> it scales with the
- * window, so she is framed the same at every width (docs/adr/0020).
- */
 export function EyesPlate() {
   const file = (edition: string, width: number, ext: string) =>
     `/art/eyes-${edition}-${width}.${ext}`;
   const night = (ext: string) =>
-    EYES.night.map(([width]) => `${file("night", width, ext)} ${width}w`).join(", ");
-  const sizes = `calc(100vw + ${EYES.overhang + FRAMES}px)`;
+    EYES.nightInFilePx.map(([width]) => `${file("night", width, ext)} ${width}w`).join(", ");
+  const sizes = `calc(100vw + ${EYES.overhang + PANEL_BLEED}px)`;
   const img = { loading: "lazy", decoding: "async" } as const;
-  const [width, height] = EYES.plates[LAST] ?? [];
+  const [width, height] = EYES.platesInCssPx[LAST] ?? [];
 
   return (
     <div className="plate">
@@ -52,7 +42,7 @@ export function EyesPlate() {
       </picture>
       {(["print", "comic"] as const).map((edition) => (
         <picture key={edition} className={`edition-${edition}`}>
-          {EYES.plates.slice(0, LAST).map(([w, h]) => (
+          {EYES.platesInCssPx.slice(0, LAST).map(([w, h]) => (
             <source
               key={w}
               media={media[edition](w)}

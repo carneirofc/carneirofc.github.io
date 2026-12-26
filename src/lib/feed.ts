@@ -2,15 +2,10 @@ import { getDictionary, htmlLang, localePath, type Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/metadata";
 import { getAbout, getAllPosts } from "@/lib/posts";
 
-// RSS 2.0 feed of one locale's posts, served at /feed.xml and /pt-br/feed.xml
-// by the route handlers next to each root layout.
-
-/** Feed path for a locale, e.g. "/pt-br/feed.xml". */
 export function feedPath(locale: Locale): string {
   return localePath(locale, "/feed.xml");
 }
 
-/** Feed title, also used for the <link rel="alternate"> in every page's head. */
 export function feedTitle(locale: Locale): string {
   return `${getAbout(locale).name} — ${getDictionary(locale).blog.title}`;
 }
@@ -44,8 +39,6 @@ export function buildFeed(locale: Locale): string {
     ].join("\n");
   });
 
-  // lastBuildDate is the newest post, not the build time, so an unchanged
-  // feed stays byte-identical across deploys.
   const updated = posts[0] ? [`    <lastBuildDate>${rfc822(posts[0].date)}</lastBuildDate>`] : [];
 
   return [

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import { LuBlend, LuMoon, LuNewspaper } from "react-icons/lu";
 import { heroFiles } from "@/lib/hero-art";
 import { changePlates } from "@/lib/press";
@@ -12,13 +12,18 @@ const LOOK = {
   comic: { icon: LuBlend, plate: ".edition-comic img" },
 } as const;
 
-/** A choice is likely: start loading that edition's art for this screen. */
+const NOT_RESTORED_ON_RELOAD = "off";
+
+function loadWhileHidden(img: HTMLImageElement) {
+  img.loading = "eager";
+}
+
 function warmUp(edition: Edition) {
   for (const plate of document.querySelectorAll(".plate")) {
     const box = plate.getBoundingClientRect();
     if (box.bottom < 0 || box.top > window.innerHeight) continue;
     const img = plate.querySelector<HTMLImageElement>(LOOK[edition].plate);
-    if (img) img.loading = "eager"; // a hidden lazy image never loads
+    if (img) loadWhileHidden(img);
   }
   if (document.querySelector(".hero")) {
     for (const src of heroFiles(edition)) new Image().src = src;
@@ -34,12 +39,14 @@ function choose(edition: Edition, option: HTMLElement) {
   document.cookie = THEME_COOKIE + "=" + edition + THEME_COOKIE_ATTRIBUTES;
 }
 
-/**
- * Print, night or comic. The state is drawn from `html[data-theme]`, which is
- * set before first paint; `checked` is set by a script next to this group
- * (site-header.tsx), so React must not render it. Until `data-live` is set the
- * head script (site-shell.tsx) answers the choice.
- */
+function keepHeldArrowFromFlashingThePage(event: KeyboardEvent) {
+  if (event.repeat && event.key.startsWith("Arrow")) event.preventDefault();
+}
+
+function chooseOnEnter(event: KeyboardEvent<HTMLInputElement>) {
+  if (event.key === "Enter") event.currentTarget.click();
+}
+
 export function EditionPicker({
   label,
   options,
@@ -61,13 +68,11 @@ export function EditionPicker({
               name="edition"
               value={edition}
               aria-label={options[edition].label}
-              autoComplete="off" // or a reload restores the old choice
+              autoComplete={NOT_RESTORED_ON_RELOAD}
               onChange={(event) => choose(edition, event.currentTarget)}
               onKeyDown={(event) => {
-                // A held arrow key would flash the page several times a second.
-                if (event.repeat && event.key.startsWith("Arrow")) event.preventDefault();
-                // Radios ignore Enter; needed where Ctrl+arrow moves focus without choosing.
-                if (event.key === "Enter") event.currentTarget.click();
+                keepHeldArrowFromFlashingThePage(event);
+                chooseOnEnter(event);
               }}
               onPointerEnter={() => warmUp(edition)}
               onFocus={() => warmUp(edition)}

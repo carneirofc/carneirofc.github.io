@@ -2,31 +2,23 @@ import { z } from "zod";
 import { getDictionary, localePath, locales, localeSchema, type Locale } from "@/lib/i18n";
 import { formatDate, getAbout, getAllPosts, getAllTags } from "@/lib/posts";
 
-// Social cards (og:image / twitter:image), one PNG per page, rendered at build
-// time by src/app/og/[...slug]/route.tsx. This module is the registry: every
-// route that has a card is listed here, and pageMetadata() links the same URL.
-
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
 export const ogCardSchema = z.object({
   locale: localeSchema,
-  /** Site path without the locale prefix, e.g. "/blog/hello-world/". */
   path: z.string().startsWith("/").endsWith("/"),
   title: z.string().min(1),
   description: z.string().optional(),
-  /** Small print under the description: a post's date and tags. */
   meta: z.array(z.string().min(1)).optional(),
 });
 export type OgCard = z.infer<typeof ogCardSchema>;
 
 const FILE = "card.png";
 
-/** `/og/en/blog/hello-world/card.png` — URL of a page's card. */
 export function ogImagePath(locale: Locale, path: string): string {
   return `/og/${locale}${path}${FILE}`;
 }
 
-/** The route handler's catch-all segments for one card. */
 export function ogSlug(card: OgCard): string[] {
   return [card.locale, ...card.path.split("/").filter(Boolean), FILE];
 }
@@ -83,7 +75,6 @@ function cardsFor(locale: Locale): OgCard[] {
   ];
 }
 
-/** Every card on the site, parsed so a malformed entry fails the build. */
 export function allOgCards(): OgCard[] {
   return z.array(ogCardSchema).parse(locales.flatMap(cardsFor));
 }
@@ -93,7 +84,6 @@ export function findOgCard(slug: string[]): OgCard | undefined {
   return allOgCards().find((card) => ogSlug(card).join("/") === key);
 }
 
-/** The page URL a card belongs to, for its footer. */
 export function ogCardUrl(card: OgCard): string {
   return `carneirofc.github.io${localePath(card.locale, card.path)}`;
 }

@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-/** Turns the pictures of each page. The code comes after the page has loaded. */
 export function PicturesTurner({ label }: { label: string }) {
   const pathname = usePathname();
   useEffect(() => {

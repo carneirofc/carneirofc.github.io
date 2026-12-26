@@ -6,7 +6,6 @@ import { ART } from "@/lib/art";
 import { repoFromHref } from "@/lib/github";
 import { getDictionary, type Locale, type ProjectEntry } from "@/lib/i18n";
 
-/** Source and docs links, plus GitHub stats when the entry is one repo. */
 export function ProjectLinks({ project, locale }: { project: ProjectEntry; locale: Locale }) {
   const repo = repoFromHref(project.href);
   return (
@@ -30,24 +29,21 @@ export function ProjectLinks({ project, locale }: { project: ProjectEntry; local
   );
 }
 
-/**
- * The featured projects in tiers of three: a full-width band, then two unequal
- * panels (globals.css, `.featured`). A `limit` that is a multiple of three
- * keeps the last tier full.
- */
+const PROJECTS_PER_TIER = 3;
+
 export function FeaturedProjects({
   locale,
   heading,
-  limit,
+  tiers,
 }: {
   locale: Locale;
   heading: "h2" | "h3";
-  limit?: number;
+  tiers?: number;
 }) {
   const Heading = heading;
   const { entries } = getDictionary(locale).projects;
   const featured = Object.entries(ART.projects)
-    .slice(0, limit)
+    .slice(0, tiers && tiers * PROJECTS_PER_TIER)
     .map(([name, place]) => {
       const project = entries.find((entry) => entry.name === name);
       if (!project) throw new Error(`art.ts features "${name}", which i18n.ts does not list`);

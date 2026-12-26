@@ -4,9 +4,6 @@ import type { ComponentType } from "react";
 type MDXComponents = Record<string, ComponentType<Record<string, unknown>>>;
 type MDXComponent = ComponentType<{ components?: MDXComponents }>;
 
-// Velite compiles MDX to a function-body string; evaluating it with the JSX
-// runtime yields the component. This is a server component evaluated at build
-// time (static export), and the cache keeps the component identity stable.
 const componentCache = new Map<string, MDXComponent>();
 
 function getMDXComponent(code: string): MDXComponent {

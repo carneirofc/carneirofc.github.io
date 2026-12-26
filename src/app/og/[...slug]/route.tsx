@@ -5,9 +5,6 @@ import { getAbout } from "@/lib/posts";
 import { getDictionary } from "@/lib/i18n";
 import { OG_SIZE, allOgCards, findOgCard, ogCardUrl, ogSlug, type OgCard } from "@/lib/og";
 
-// One social card per page, written to out/og/<locale>/<path>/card.png by the
-// static export. See src/lib/og.ts for the registry.
-
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
@@ -17,8 +14,6 @@ export function generateStaticParams(): Params[] {
   return allOgCards().map((card) => ({ slug: ogSlug(card) }));
 }
 
-// Satori reads TTF/OTF/WOFF (not WOFF2) and JPEG/PNG (not WebP/AVIF). Fonts are
-// static latin instances of the site's families, vendored with their licences.
 const ASSETS = join(process.cwd(), "assets");
 const asset = (path: string) => readFile(join(ASSETS, path));
 
@@ -35,8 +30,7 @@ const art = asset("og/stormkeep.jpg").then(
   (file) => `data:image/jpeg;base64,${file.toString("base64")}`,
 );
 
-// The night edition's palette (globals.css), resolved for Satori.
-const C = {
+const NIGHT = {
   page: "#0a0c13",
   face: "#04060d",
   text: "#eef1ff",
@@ -45,48 +39,55 @@ const C = {
   lavender: "#b09aff",
   pink: "#ff59dd",
 };
-const FRAME = `linear-gradient(100deg, ${C.cyan}, ${C.lavender} 50%, ${C.pink})`;
+const FRAME = `linear-gradient(100deg, ${NIGHT.cyan}, ${NIGHT.lavender} 50%, ${NIGHT.pink})`;
 
 const clamp = (text: string, max: number) =>
   text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
+
+const TEXT_PANEL = {
+  frame: "polygon(30px 30px, 806px 30px, 706px 600px, 30px 600px)",
+  face: "polygon(35px 35px, 800px 35px, 702px 595px, 35px 595px)",
+};
+const ART_PANEL = {
+  frame: "polygon(824px 30px, 1170px 30px, 1170px 600px, 724px 600px)",
+  face: "polygon(828px 35px, 1165px 35px, 1165px 595px, 730px 595px)",
+};
 
 const layer = { position: "absolute", top: 0, left: 0, width: 1200, height: 630 } as const;
 
 function Card({ card, artSrc }: { card: OgCard; artSrc: string }) {
   const about = getAbout(card.locale);
   const tagline = getDictionary(card.locale).site.tagline;
-  // Same rule as the site: blackletter for short titles only.
-  const short = card.title.length <= 30;
+  const fitsBlackletter = card.title.length <= 30;
 
   return (
-    <div style={{ ...layer, display: "flex", backgroundColor: C.page, fontFamily: "Zen" }}>
-      {/* Two panels with a slanted gutter: frame layer, then face layer. */}
+    <div style={{ ...layer, display: "flex", backgroundColor: NIGHT.page, fontFamily: "Zen" }}>
       <div
         style={{
           ...layer,
           backgroundImage: FRAME,
-          clipPath: "polygon(30px 30px, 806px 30px, 706px 600px, 30px 600px)",
+          clipPath: TEXT_PANEL.frame,
         }}
       />
       <div
         style={{
           ...layer,
-          backgroundColor: C.face,
-          clipPath: "polygon(35px 35px, 800px 35px, 702px 595px, 35px 595px)",
+          backgroundColor: NIGHT.face,
+          clipPath: TEXT_PANEL.face,
         }}
       />
       <div
         style={{
           ...layer,
           backgroundImage: FRAME,
-          clipPath: "polygon(824px 30px, 1170px 30px, 1170px 600px, 724px 600px)",
+          clipPath: ART_PANEL.frame,
         }}
       />
       <div
         style={{
           ...layer,
           display: "flex",
-          clipPath: "polygon(828px 35px, 1165px 35px, 1165px 595px, 730px 595px)",
+          clipPath: ART_PANEL.face,
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- Satori markup, not a page */}
@@ -101,28 +102,34 @@ function Card({ card, artSrc }: { card: OgCard; artSrc: string }) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "68px 20px 64px 74px",
-          color: C.text,
+          color: NIGHT.text,
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           <div
             style={{
-              fontFamily: short ? "Grenze" : "Zen",
-              fontWeight: short ? 500 : 700,
-              fontSize: short ? 84 : 48,
-              lineHeight: short ? 0.95 : 1.15,
+              fontFamily: fitsBlackletter ? "Grenze" : "Zen",
+              fontWeight: fitsBlackletter ? 500 : 700,
+              fontSize: fitsBlackletter ? 84 : 48,
+              lineHeight: fitsBlackletter ? 0.95 : 1.15,
             }}
           >
             {clamp(card.title, 90)}
           </div>
           {card.description && (
-            <div style={{ fontSize: 26, lineHeight: 1.45, color: C.muted, maxWidth: 570 }}>
-              {clamp(card.description, short ? 180 : 120)}
+            <div style={{ fontSize: 26, lineHeight: 1.45, color: NIGHT.muted, maxWidth: 570 }}>
+              {clamp(card.description, fitsBlackletter ? 180 : 120)}
             </div>
           )}
           {card.meta && (
             <div
-              style={{ display: "flex", flexWrap: "wrap", gap: 20, fontSize: 22, color: C.cyan }}
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 20,
+                fontSize: 22,
+                color: NIGHT.cyan,
+              }}
             >
               {card.meta.map((item) => (
                 <div key={item}>{item}</div>
@@ -132,8 +139,8 @@ function Card({ card, artSrc }: { card: OgCard; artSrc: string }) {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 22 }}>
           <div style={{ fontWeight: 700, fontSize: 26 }}>{about.name}</div>
-          <div style={{ color: C.muted }}>{tagline}</div>
-          <div style={{ color: C.lavender }}>{clamp(ogCardUrl(card), 48)}</div>
+          <div style={{ color: NIGHT.muted }}>{tagline}</div>
+          <div style={{ color: NIGHT.lavender }}>{clamp(ogCardUrl(card), 48)}</div>
         </div>
       </div>
     </div>

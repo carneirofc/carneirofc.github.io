@@ -5,7 +5,6 @@ import { Plate } from "@/components/plate";
 import { ART } from "@/lib/art";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 
-/** The last panel of a page: a glimpse of the next one, and the way there. */
 export function NextPage({ locale, to }: { locale: Locale; to: keyof typeof ART.next }) {
   const t = getDictionary(locale);
   return (

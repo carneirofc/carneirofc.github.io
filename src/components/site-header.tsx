@@ -6,15 +6,13 @@ import { EditionPicker } from "@/components/edition-picker";
 import { PICTURES_TURN } from "@/lib/art";
 import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 
-/** Runs as soon as the picker is parsed: its radios match the edition on screen. */
 const CHECK_EDITION =
   "document.querySelector(`.edition-picker [value=${document.documentElement.dataset.theme}]`).checked = true";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
-  const switchTo = getDictionary(locale === "en" ? "pt-br" : "en").localeSwitch;
-  // The wordmark links home, so the nav lists only the other pages.
-  const nav = [
+  const switchTo = getDictionary(locale === "en" ? "pt-br" : "en").switchToThisLocale;
+  const pagesBesidesHome = [
     { href: localePath(locale, "/projects/"), label: t.nav.projects },
     { href: localePath(locale, "/about/"), label: t.nav.about },
     { href: localePath(locale, "/blog/"), label: t.nav.blog },
@@ -31,7 +29,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         carneirofc
       </Link>
       <nav aria-label={t.nav.ariaLabel} className="site-nav">
-        <NavLinks items={nav} />
+        <NavLinks items={pagesBesidesHome} />
       </nav>
       <div className="site-tools">
         <LocaleSwitch label={switchTo.label} ariaLabel={switchTo.ariaLabel} />

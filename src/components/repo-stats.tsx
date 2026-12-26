@@ -6,7 +6,6 @@ import { htmlLang, type Locale } from "@/lib/locale";
 
 const ICON = "h-3.5 w-3.5 shrink-0";
 
-// An absolute month: "3 days ago" would be wrong soon after the build.
 function monthAndYear(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(htmlLang[locale], {
     month: "long",
@@ -15,10 +14,6 @@ function monthAndYear(iso: string, locale: Locale): string {
   }).format(new Date(iso));
 }
 
-/**
- * Stars, language and last push for one repo, as of the build (ADR 0013).
- * Renders nothing when GitHub was unreachable or doesn't list the repo.
- */
 export async function RepoStats({
   repo,
   locale,

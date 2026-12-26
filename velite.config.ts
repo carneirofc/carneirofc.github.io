@@ -1,14 +1,10 @@
 import { defineCollection, defineConfig, s } from "velite";
 import { z } from "zod";
 
-// Locale is derived from the filename: `foo.mdx` is English, `foo.pt-br.mdx`
-// is Brazilian Portuguese. Translations share the same base slug.
 const LOCALE_SUFFIX = /\.pt-br$/;
 
 const EXTERNAL_HREF = /^https?:\/\//;
 
-// The subset of a hast node the plugin below reads. Type-only: the plugin
-// mutates the tree in place, so it must not be replaced by a parsed copy.
 const hastNodeSchema = z.object({
   type: z.string(),
   tagName: z.string().optional(),
@@ -19,7 +15,6 @@ const hastNodeSchema = z.object({
 });
 type HastNode = z.infer<typeof hastNodeSchema>;
 
-// External links in MDX content open in a new tab.
 function rehypeExternalLinksNewTab() {
   return (tree: HastNode) => {
     const visit = (node: HastNode) => {
@@ -45,7 +40,6 @@ const posts = defineCollection({
     .object({
       title: s.string().max(120),
       date: s.isodate(),
-      // Lowercase slug-style tags so they map 1:1 to /blog/tags/[tag] URLs.
       tags: s.array(s.string().regex(/^[a-z0-9-]+$/)).default([]),
       excerpt: s.string().optional(),
       draft: s.boolean().default(false),
@@ -104,6 +98,5 @@ export default defineConfig({
     clean: true,
   },
   collections: { posts, abouts },
-  // Links in MDX are site routes, not files to copy into public/static.
   mdx: { copyLinkedFiles: false, rehypePlugins: [rehypeExternalLinksNewTab] },
 });
