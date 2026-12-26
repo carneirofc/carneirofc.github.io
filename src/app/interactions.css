@@ -1,10 +1,3 @@
-/* ── Interactions ─────────────────────────────────────────────────────────
-   What answers a pointer, a key or a press (docs/adr/0023). Unlayered, so it
-   outranks the component rules it builds on. Art itself never moves: halftone
-   shimmers between device pixels. */
-
-/* Colour only, so it stays under reduced motion. Not on paper: a printout could
-   catch a link halfway between its screen colour and black. */
 @media screen {
   .link,
   .post-link,
@@ -27,7 +20,6 @@
       background-color var(--quick) ease-out,
       color var(--quick) ease-out;
   }
-  /* A new edition recolours the page at once (press.ts): nothing may trail behind. */
   .recolouring *,
   .recolouring ::before,
   .recolouring ::after {
@@ -36,7 +28,6 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* ── Buttons: ink is wiped off at a slant while the stamp lifts ─────── */
   .button {
     position: relative;
     background: linear-gradient(105deg, var(--face) 50%, var(--accent) 50%) 100% 0 / 250% 100%
@@ -57,8 +48,6 @@
     box-shadow: 5px 5px 0 var(--text);
   }
 
-  /* ── Links: a marker is drawn under the words ─────────────────────────
-     Each ink keeps the pink words on it at 4.5:1 or better. */
   :root {
     --marker: #c9f1ff;
   }
@@ -69,7 +58,7 @@
     --marker: #ffe680;
   }
   [data-theme="comic"] :is(.intro, .opener-title, .post-head) {
-    --marker: var(--face); /* their paper is already yellow */
+    --marker: var(--face);
   }
   .link,
   .post-link,
@@ -85,7 +74,6 @@
   :is(.link, .post-link, .chapter-text a, .prose a):focus-visible {
     background-size: var(--words, 100%) 42%;
   }
-  /* Under the words only: an icon takes 1em and the gap. */
   .link:has(> svg) {
     --words: calc(100% - 1.4em);
   }
@@ -101,7 +89,6 @@
       translate 0.22s var(--settle);
   }
 
-  /* The current page's underline, drawn from the left on the others. */
   .nav-link:not([aria-current]) {
     background: linear-gradient(var(--pink), var(--pink)) 0 calc(50% + 0.85em) / 0 3px no-repeat;
     transition:
@@ -112,7 +99,6 @@
     background-size: 100% 3px;
   }
 
-  /* Big gothic type slips off register, like a badly aligned plate. */
   .wordmark,
   .next-page-link {
     text-shadow:
@@ -128,7 +114,6 @@
       2px -1px 0 color-mix(in srgb, var(--pink) 45%, transparent);
   }
 
-  /* An arrow leans the way it leads. */
   .leads-on,
   .leads-back,
   .leads-out {
@@ -144,14 +129,12 @@
     translate: 0.16em -0.16em;
   }
 
-  /* Not on touch, where hover sticks after a tap. */
   @media (hover: hover) {
     .button:hover {
       background-position: 0 0;
       translate: -2px -2px;
       box-shadow: 5px 5px 0 var(--text);
     }
-    /* Still covers where the button was, or its far edge would flicker. */
     .button:hover::before {
       content: "";
       position: absolute;
@@ -195,13 +178,11 @@
     }
   }
 
-  /* The press comes last: it lands in one frame, on touch too. */
   .button:active {
     translate: 3px 3px;
     box-shadow: none;
     transition: none;
   }
-  /* From lifted to pressed is 5px, plus the border. */
   .button:active::before {
     inset: -7px 0 0 -7px;
   }
@@ -211,7 +192,6 @@
   }
 }
 
-/* Gradients keep their own colours here, so they would hide the system's. */
 @media (forced-colors: active) {
   .button,
   .link,

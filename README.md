@@ -26,7 +26,7 @@ pnpm install        # also installs the Lefthook git hooks
 pnpm run dev        # velite build + next dev
 pnpm run build      # velite build + next build -> out/, then the output checks
 pnpm run test       # node --test scripts/*.test.mjs
-pnpm run lint       # eslint
+pnpm run lint       # eslint, then no comments in the CSS
 pnpm run typecheck  # tsc --noEmit (run `pnpm run velite` first on a fresh clone)
 pnpm run format     # prettier --write
 ```
@@ -65,9 +65,9 @@ language switch maps paths 1:1, so a missing translation lands on a 404.
 
 ## Git hooks (Lefthook)
 
-`pre-commit` runs Prettier, ESLint, `tsc`, a gitleaks scan, and **strips all
-metadata from staged media** (`exiftool -all= -overwrite_original`), re-staging
-the clean files. Bypassing with `--no-verify` is discouraged: CI runs
+`pre-commit` runs Prettier, ESLint, the CSS comment check, `tsc`, a gitleaks scan,
+and **strips all metadata from staged media** (`exiftool -all= -overwrite_original`),
+re-staging the clean files. Bypassing with `--no-verify` is discouraged: CI runs
 `scripts/check-media-metadata.mjs`, which fails the build if any tracked media
 still carries GPS/device/timestamp tags.
 
@@ -77,7 +77,7 @@ still carries GPS/device/timestamp tags.
 step on pull requests:
 
 1. **checks** — `pnpm audit`, the build, translation parity, Prettier, ESLint,
-   `tsc`, tests, media-metadata safety-net. Uploads `out/` if all pass.
+   the CSS comment check, `tsc`, tests, media-metadata safety-net. Uploads `out/` if all pass.
 2. **gitleaks** — secret scan of the pushed commits.
 3. **deploy** — gated on both; publishes the `out/` that `checks` uploaded.
 

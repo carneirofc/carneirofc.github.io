@@ -145,6 +145,40 @@ content, in `content/`. Client components take their strings as props and import
 locale helpers from `src/lib/locale.ts`: importing `i18n.ts` would ship every string
 to the browser.
 
+## Styles
+
+The stylesheets in `src/app/` hold no comments (`scripts/check-css-comments.mjs`).
+`scripts/styles.test.mjs` checks the measures that depend on each other; what neither a
+name nor a test can say is here.
+
+- **Layers.** `press.css`, `interactions.css`, `cards.css` and everything inside `.prose`
+  are unlayered on purpose: they have to outrank the component rules, and the typography
+  plugin emits into the utilities layer. `edition-picker.css` is in the components layer
+  and uses two-class selectors, so its place in the import order doesn't matter.
+- **The hero's lower edge** passes just above the wreckage in the scene: any lower and
+  its spikes show as cut-off specks. From 1200px the horns and blade rise into the empty
+  middle of the header, and windows up to 800px high get a shorter hero that keeps the
+  links in the first view. Past the page's width `--reach` is what the hero adds on each
+  side; its edge keeps the column's slope, so the tier below still follows it.
+- **The hero's cut-out** prints the same plates as its panel, through its own silhouette,
+  so the two join up and never cross the header's text. The hilt reaches past the panel's
+  picture; that strip is the cut-out alone.
+- **Chapter titles are plain type**: blackletter hides acronyms like AI and DevSecOps.
+- **Slanted boxes overlap their neighbours'**, so only the slanted shape takes the
+  pointer, on live cards and in the edition picker.
+- **A live card's nearest edge comes forward**, so it never slips from under the pointer.
+  Only gothic titles slip off register (small plain type just looks blurred), and a title
+  that holds the card's link stays put: moved, it would hold the link's cover too.
+- **The pictures switch keeps its room** on a page with nothing to pause, so the header
+  doesn't shift.
+- **Touch targets** are 44px for links that stand alone; links inside a sentence keep the
+  line's height.
+- **Forced colours.** Gradients keep their own colours and would hide the system's, so
+  controls drop them. A transparent underline would be drawn in the text colour, so it is
+  removed instead.
+- **Paper** is tuned for About. Nothing eases there: a printout could catch a link halfway
+  between its screen colour and black.
+
 ## Known constraints
 
 - **Dependency updates are manual.** Dependabot's npm updates are off, and

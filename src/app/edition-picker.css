@@ -1,6 +1,3 @@
-/* ── Edition picker ───────────────────────────────────────────────────────
-   Three small `.panel`s in a tier. Two-class selectors, so its place in the
-   components layer doesn't matter. */
 .edition-picker {
   display: flex;
 }
@@ -16,7 +13,7 @@
   padding-inline: 0.55rem;
   font-size: 0.9375rem;
   font-weight: 700;
-  pointer-events: none; /* its box overlaps its neighbours: the input is the target */
+  pointer-events: none;
 }
 .edition-picker .edition-option:not(:first-child) {
   --tl-x: var(--lean);
@@ -37,7 +34,6 @@
   display: none;
   font-size: 1.25rem;
 }
-/* The radio lies over its panel and half of each gutter, cut to their slant. */
 .edition-picker input {
   position: absolute;
   inset: 0 -2px;
@@ -48,7 +44,6 @@
   clip-path: polygon(var(--tl-x) 0, 100% 0, calc(100% - var(--br-x)) 100%, 0 100%);
 }
 
-/* Not on touch, where hover sticks after a tap. */
 @media (hover: hover) {
   .edition-picker .edition-option:hover {
     --plate: color-mix(in srgb, var(--rule) 22%, var(--face));
@@ -57,7 +52,6 @@
 .edition-picker .edition-option:active {
   --plate: color-mix(in srgb, var(--rule) 45%, var(--face));
 }
-/* The chosen panel is printed: solid ink, its lower edge breaking into dots. */
 html:not([data-theme="dark"], [data-theme="comic"]) .edition-picker .pick-light,
 [data-theme="dark"] .edition-picker .pick-dark,
 [data-theme="comic"] .edition-picker .pick-comic {
@@ -77,14 +71,11 @@ html[data-theme="comic"] .edition-picker .pick-comic {
   --dot: #ffd21f;
 }
 
-/* Focus always sits on the chosen option, so the ring can go round all three. */
 .edition-picker:has(:focus-visible) {
   outline: 3px solid var(--pink);
   outline-offset: 3px;
 }
 
-/* ── Pause the pictures ───────────────────────────────────────────────────
-   One more small panel, before the picker. */
 .pictures-switch.pictures-switch {
   --frame: 2px;
   --tl-x: 6px;
@@ -115,17 +106,14 @@ html:not([data-pictures="paused"]) .pictures-switch .when-paused.when-paused,
 .pictures-switch.pictures-switch:active::after {
   background: color-mix(in srgb, var(--rule) 45%, var(--face));
 }
-/* Nothing to pause on this page: its room stays, so the header does not shift. */
 html:not(:has(.plate[data-pictures])) .pictures-switch {
   visibility: hidden;
 }
-/* No picture ever changes by itself. */
 @media (prefers-reduced-motion: reduce) {
   .site-tools .pictures-switch {
     display: none;
   }
 }
-/* On phones the first row is full: it goes to the end of the links. */
 @media (max-width: 719px) {
   .site-header:has(.pictures-switch) {
     .site-tools {
@@ -137,16 +125,15 @@ html:not(:has(.plate[data-pictures])) .pictures-switch {
     }
     .pictures-switch.pictures-switch {
       order: 4;
-      --tl-y: 3px; /* off the picker above it */
+      --tl-y: 3px;
       --tr-y: 3px;
     }
   }
 }
 
-/* Phones and narrow tablets: icons, each target 44px wide at every height of its slant. */
 @media (max-width: 767px) {
   .edition-picker .edition-option.edition-option {
-    width: 3.125rem; /* 44px, the lean, less the gutter */
+    width: 3.125rem;
     min-width: 0;
     padding: 0;
   }
@@ -163,8 +150,6 @@ html:not(:has(.plate[data-pictures])) .pictures-switch {
     display: none;
   }
 }
-/* The narrowest phones: the language link gives up its icon, then
-   the gaps and the wordmark shrink. */
 @media (max-width: 374px) {
   .site-tools .nav-link svg {
     display: none;
@@ -190,14 +175,12 @@ html:not(:has(.plate[data-pictures])) .pictures-switch {
     --rule: var(--text);
   }
 }
-/* Without scripts nothing can answer. */
 @media (scripting: none) {
   .site-tools .edition-picker,
   .site-tools .pictures-switch {
     display: none;
   }
 }
-/* globals.css already draws every panel in system colours, outside the layers. */
 @media (forced-colors: active) {
   html:not([data-theme="dark"], [data-theme="comic"]) .edition-picker .pick-light,
   [data-theme="dark"] .edition-picker .pick-dark,
