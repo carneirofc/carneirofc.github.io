@@ -1,4 +1,4 @@
-const DIRECTIVE =
+export const DIRECTIVE =
   /^[/*!\s]*(?:eslint|prettier-ignore|@ts-(?:expect-error|ignore|nocheck|check)|@vite-ignore|@jsx|@license|@preserve|SPDX-|[@#]__[A-Z_]+__|<(?:reference|amd-))/;
 
 const noComments = {

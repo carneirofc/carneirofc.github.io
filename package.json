@@ -8,7 +8,7 @@
     "dev": "velite build && next dev",
     "build": "velite build && next build && node scripts/apply-csp.mjs && node scripts/check-output-secrets.mjs",
     "velite": "velite build",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/check-css-comments.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",

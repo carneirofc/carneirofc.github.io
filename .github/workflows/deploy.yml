@@ -48,7 +48,7 @@ jobs:
       - name: Translation parity
         run: node scripts/check-translations.mjs
       - run: pnpm exec prettier --check .
-      - run: pnpm exec eslint .
+      - run: pnpm run lint
       - run: pnpm run typecheck
       - run: pnpm run test
       - name: Install exiftool

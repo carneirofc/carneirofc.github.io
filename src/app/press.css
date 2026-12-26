@@ -1,9 +1,6 @@
-/* The edition change (press.ts): a `.sheet` of plates is printed
-   over the old picture, then the real one takes its place. Unlayered. */
 .held.held.held {
   display: contents;
 }
-/* The new picture loads, and is measured, behind the one being held. */
 :is(.plate, .overplate):has(> .held) > picture:not(.held) img {
   position: absolute;
   visibility: hidden;
@@ -13,7 +10,6 @@
   isolation: isolate;
   pointer-events: none;
 }
-/* Every plate of a sheet is one box, placed by press.ts. */
 .sheet i {
   position: absolute;
   left: var(--x);
@@ -23,12 +19,9 @@
   background: var(--art) var(--place) no-repeat;
   will-change: transform, opacity;
 }
-/* The hero's cut-out prints the same plates as its panel, seen through its own
-   silhouette: they join up, and never cross the header's text. */
 .hero-breakout .sheet {
   mask: var(--cut) 0 0 / 100% 100%;
 }
-/* The hilt reaches past the panel's picture: that strip is just the cut-out. */
 .hero-breakout .sheet::before {
   content: "";
   position: absolute;
@@ -37,9 +30,6 @@
   clip-path: inset(0 calc(100% - var(--x)) 0 0);
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Comic: a cyan proof, a magenta one over it, each off register, then the
-     full picture locks all three. Screened with an ink, a picture is that ink's
-     separation. The lean gives every sliding edge the slant of a gutter. */
   .to-comic i {
     --off: clamp(6px, 1vw, 12px);
     background-color: var(--ink);
@@ -60,8 +50,6 @@
     animation-name: plate-k;
   }
 
-  /* Night: a violet shade drops, then the rest of the light comes on.
-     Two lights that add up to the picture. */
   .to-dark i {
     background-color: var(--ink);
     background-blend-mode: multiply;
@@ -77,7 +65,6 @@
     animation-name: lights;
   }
 
-  /* Print: a roller of black ink crosses, and leaves the key plate behind it. */
   .to-light i {
     --lean: calc(0.14 * var(--h));
     animation: 0.34s cubic-bezier(0.45, 0.1, 0.4, 1) var(--at) both;
@@ -190,11 +177,6 @@
   }
 }
 
-/* ── Two pictures, one gutter ─────────────────────────────────────────────
-   The second picture of a place lies over the first, cut along a slanted gutter: at
-   rest a slice of the one not on show is left at the edge. `--g` is the gutter's
-   place at half height. Clicked, pulled or timed (pictures.ts), only the gutter moves:
-   both pictures stay where they are, dot for dot. */
 @property --g {
   syntax: "<length-percentage>";
   inherits: true;
@@ -203,7 +185,7 @@
 .two-up,
 .picture-pull {
   --slice: clamp(60px, 18%, 124px);
-  --lean: 14px; /* half of what the gutter leans over the picture's height */
+  --lean: 14px;
   --g: calc(100% - var(--slice));
 }
 .two-up.turned,
@@ -214,9 +196,8 @@
   isolation: isolate;
 }
 .two-up::after {
-  z-index: 2; /* the plate's own edge */
+  z-index: 2;
 }
-/* Above the sheets of an edition change, which each picture has for itself. */
 .overplate,
 .seam {
   position: absolute;
@@ -254,7 +235,6 @@
   --half: 5px;
   background: var(--page);
 }
-/* The slice and its gutter, as a button. */
 .picture-pull {
   --reach: 14px;
   position: absolute;
@@ -267,7 +247,7 @@
   );
   cursor: ew-resize;
   touch-action: pan-y;
-  outline: none; /* the gutter lights up instead */
+  outline: none;
 }
 .picture-pull.turned {
   clip-path: polygon(
@@ -294,7 +274,6 @@
   .two-up {
     transition: --g 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
   }
-  /* The gutter creeps in for as long as the wait, and then goes. */
   .two-up.counting {
     --slice: clamp(90px, 25%, 176px);
     transition: --g var(--wait) cubic-bezier(0.7, 0, 0.9, 0.7);

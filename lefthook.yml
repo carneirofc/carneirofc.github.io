@@ -15,6 +15,10 @@ pre-commit:
       run: pnpm exec eslint --fix --no-warn-ignored {staged_files}
       stage_fixed: true
 
+    - name: css-comments
+      glob: "*.css"
+      run: node scripts/check-css-comments.mjs {staged_files}
+
     # `#site/content` resolves to .velite/, which does not exist on a fresh
     # clone — generate it before tsc so the first commit isn't blocked.
     - name: typecheck
