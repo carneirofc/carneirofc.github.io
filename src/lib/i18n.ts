@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { themeSchema } from "@/lib/theme";
 import { localeSchema, type Locale } from "@/lib/locale";
+import { screenshotNameSchema } from "@/lib/screenshots";
 
 export {
   alternatePath,
@@ -25,6 +26,7 @@ export const projectEntrySchema = z
     linkLabel: text,
     docsHref: z.url().optional(),
     docsLabel: text.optional(),
+    screenshot: z.object({ name: screenshotNameSchema, alt: text }).optional(),
   })
   .refine((entry) => (entry.docsHref === undefined) === (entry.docsLabel === undefined), {
     message: "docsHref and docsLabel must be set together",
@@ -124,7 +126,7 @@ const dictionaryData: Record<Locale, Dictionary> = {
     switchToThisLocale: { label: "EN", ariaLabel: "Read in English" },
     home: {
       headline: "I build the software and the platform it runs on.",
-      intro: "Cláudio Carneiro, DevSecOps and platform engineer in Brazil.",
+      intro: "Cláudio Carneiro, from Brazil. DevSecOps, platforms, AI and open source.",
       seeProjects: "See projects",
       contactMe: "Contact me",
       latestPosts: "Latest posts",
@@ -167,15 +169,58 @@ const dictionaryData: Record<Locale, Dictionary> = {
             "My portal, and the base for everything I host myself. After one sign-in it shows a card for each service on my Kubernetes cluster and whether it is up. Sign-in is by allow-list and rate limited, and every page behind it needs a session. Built with Next.js and my own component library.",
           href: "https://github.com/carneirofc/deedlit.dev.portal",
           linkLabel: "Source on GitHub",
+          screenshot: {
+            name: "deedlit",
+            alt: "The deedlit.dev services page: one service down, and a skyline with a tower for each service",
+          },
         },
         {
           name: "Archiver Viewer",
           description:
-            "A web page to search, plot and export the data in an EPICS Archiver Appliance. It began at CNPEM/LNLS for the Sirius accelerator, where it is in daily use, and I now continue it in my own repository. Links shared from older versions still open the same view. Written in React and TypeScript, with browser tests in CI.",
+            "A web app to search, plot and export the history of an EPICS control system. It began at CNPEM/LNLS, where it is in daily use at the Sirius particle accelerator. I was its main contributor there and now maintain its continuation, with a redesigned interface, a much faster chart and full documentation.",
           href: "https://github.com/carneirofc/archiver-viewer-next",
           linkLabel: "Source on GitHub",
           docsHref: "https://carneirofc.github.io/archiver-viewer-next/",
           docsLabel: "Docs",
+          screenshot: {
+            name: "archiver-viewer",
+            alt: "Four signals over one hour, each unit in its own strip of the chart, above a table with their latest values",
+          },
+        },
+        {
+          name: "UnitDeck",
+          description:
+            "A KDE Plasma app to see, understand and control systemd services. The dashboard shows what failed and what is yours, each service has its live log and unit file one click away, and it asks before stopping anything that belongs to the system.",
+          href: "https://github.com/carneirofc/unitdeck",
+          linkLabel: "Source on GitHub",
+          screenshot: {
+            name: "unitdeck",
+            alt: "The UnitDeck dashboard: service counts, one failed service, and cards for the pinned ones",
+          },
+        },
+        {
+          name: "Qt Task Manager",
+          description:
+            "A better task manager for Windows, prototyped because the built-in one was missing what I needed: which process holds a port and who it is talking to, one filter across every column, and killing several processes at once. It also scans for threats, disk space, leftover app data and broken shortcuts, always read-only.",
+          href: "https://github.com/carneirofc/qttaskmanager",
+          linkLabel: "Source on GitHub",
+          docsHref: "https://carneirofc.github.io/qttaskmanager/",
+          docsLabel: "Docs",
+          screenshot: {
+            name: "qt-task-manager",
+            alt: "The process list, with the network connections of the selected process below it",
+          },
+        },
+        {
+          name: "linux-diagnostics",
+          description:
+            "One command collects a Linux machine's troubleshooting data (kernel, drivers, network, services, storage) into a folder a person or an LLM can read. It writes a triage summary with file:line references and can mask MACs, public IPs and serials. Standard-library Python only.",
+          href: "https://github.com/carneirofc/linux-diagnostics",
+          linkLabel: "Source on GitHub",
+          screenshot: {
+            name: "linux-diagnostics",
+            alt: "A triage summary in the terminal, with each finding pointing to a file and line",
+          },
         },
         {
           name: "ComfyHelper",
@@ -185,6 +230,39 @@ const dictionaryData: Record<Locale, Dictionary> = {
           linkLabel: "Source on GitHub",
           docsHref: "https://carneirofc.github.io/deedlit.dev.ui/",
           docsLabel: "Docs",
+          screenshot: {
+            name: "comfyhelper",
+            alt: "The ComfyHelper library: a grid of sample landscapes and patterns beside its filters",
+          },
+        },
+        {
+          name: "MAGI",
+          description:
+            "The reusable core of a personal AI assistant. One agent serves Discord, Telegram, an HTTP API and a desktop app, with local models by default. Its memory is kept in files you can read and edit, shell commands run in throwaway containers, and risky ones wait for approval.",
+          href: "https://github.com/carneirofc/magi-ai-assistant",
+          linkLabel: "Source on GitHub",
+          screenshot: {
+            name: "magi",
+            alt: "The MAGI admin dashboard, with counts of users, facts and documents",
+          },
+        },
+        {
+          name: "Claude Sessions for Hermes",
+          description:
+            "A Hermes Desktop pane that shows the Claude Code sessions running on a Linux machine as a cast of characters. Each face follows what its session is doing. You can read along, send messages, and pause or resume.",
+          href: "https://github.com/carneirofc/hermes-claude-sessions",
+          linkLabel: "Source on GitHub",
+          screenshot: {
+            name: "claude-sessions",
+            alt: "A grid of characters, each one a Claude Code session with its state and current activity",
+          },
+        },
+        {
+          name: "EPICS Base security study",
+          description:
+            "My capstone at UFJF: can static analyzers find known vulnerabilities in EPICS Base, the control-system software behind many particle accelerators? Seven tools run on a version with four published CVEs and on the one that fixes them, and every step can be repeated.",
+          href: "https://github.com/carneirofc/epics-base-vulnerability-detection-study",
+          linkLabel: "Source on GitHub",
         },
         {
           name: "@carneirofc/ui",
@@ -210,22 +288,17 @@ const dictionaryData: Record<Locale, Dictionary> = {
           linkLabel: "Source on GitHub",
         },
         {
-          name: "Qt Task Manager",
-          description:
-            "A task manager for Windows, written in PySide6. It shows live processes and connections, and has read-only scanners for disk cleanup, the registry and signs of threats. An optional MCP server lets an AI read the machine's live metrics.",
-          href: "https://github.com/carneirofc/qttaskmanager",
-          linkLabel: "Source on GitHub",
-          docsHref: "https://carneirofc.github.io/qttaskmanager/",
-          docsLabel: "Docs",
-        },
-        {
           name: "devops-utils",
           description:
-            "A Python toolbox for the DevOps chores I kept repeating: masking Secrets in Kubernetes manifests, and handling Azure DevOps work items, builds and pull requests. The core has no dependencies; a CLI, a TUI, a Qt UI, an MCP server and a Claude Code plugin sit on top of it. It is on PyPI.",
+            "A Python toolbox for the DevOps chores I kept repeating: masking Secrets in Kubernetes manifests, and handling Azure DevOps work items, builds and pull requests. It can say why a build failed in a few lines, with credentials masked. The core has no dependencies; a CLI, an MCP server and a Claude Code plugin sit on top of it. It is on PyPI.",
           href: "https://github.com/carneirofc/devops-utils",
           linkLabel: "Source on GitHub",
           docsHref: "https://carneirofc.github.io/devops-utils/",
           docsLabel: "Docs",
+          screenshot: {
+            name: "devops-utils",
+            alt: "A Kubernetes manifest before and after its Secrets are masked",
+          },
         },
         {
           name: "Local LLM Translate",
@@ -251,13 +324,6 @@ const dictionaryData: Record<Locale, Dictionary> = {
           linkLabel: "Source on GitHub",
           docsHref: "https://carneirofc.github.io/saveroom/",
           docsLabel: "Docs",
-        },
-        {
-          name: "linux-diagnostics",
-          description:
-            "One command collects a Linux machine's troubleshooting data (kernel, drivers, network, services, storage) into a folder a person or an LLM can read. It writes a triage summary with file:line references and can mask MACs, public IPs and serials. Standard-library Python only.",
-          href: "https://github.com/carneirofc/linux-diagnostics",
-          linkLabel: "Source on GitHub",
         },
         {
           name: "Next.js template for LLMs",
@@ -331,7 +397,7 @@ const dictionaryData: Record<Locale, Dictionary> = {
     switchToThisLocale: { label: "PT-BR", ariaLabel: "Ler em português" },
     home: {
       headline: "Construo o software e a plataforma em que ele roda.",
-      intro: "Cláudio Carneiro, engenheiro DevSecOps e de plataforma no Brasil.",
+      intro: "Cláudio Carneiro, do Brasil. DevSecOps, plataformas, IA e open source.",
       seeProjects: "Ver projetos",
       contactMe: "Fale comigo",
       latestPosts: "Últimos posts",
@@ -374,15 +440,58 @@ const dictionaryData: Record<Locale, Dictionary> = {
             "Meu portal, e a base de tudo o que eu mesmo hospedo. Depois de um único login, ele mostra um cartão para cada serviço do meu cluster Kubernetes e se está no ar. Só entra quem está na lista, as tentativas de login têm limite e toda página depois dele exige sessão. Feito com Next.js e com a minha própria biblioteca de componentes.",
           href: "https://github.com/carneirofc/deedlit.dev.portal",
           linkLabel: "Código no GitHub",
+          screenshot: {
+            name: "deedlit",
+            alt: "A página de serviços do deedlit.dev: um serviço fora do ar e um horizonte com uma torre para cada serviço",
+          },
         },
         {
           name: "Archiver Viewer",
           description:
-            "Uma página web para buscar, plotar e exportar os dados de um EPICS Archiver Appliance. Nasceu no CNPEM/LNLS para o acelerador Sirius, onde é usada todo dia, e agora eu continuo o projeto no meu próprio repositório. Links compartilhados de versões antigas ainda abrem a mesma visualização. Feito em React e TypeScript, com testes de navegador na CI.",
+            "Um app web para buscar, plotar e exportar o histórico de um sistema de controle EPICS. Nasceu no CNPEM/LNLS, onde é usado todo dia no acelerador de partículas Sirius. Fui o principal contribuidor por lá e hoje mantenho a continuação, com interface redesenhada, um gráfico muito mais rápido e documentação completa.",
           href: "https://github.com/carneirofc/archiver-viewer-next",
           linkLabel: "Código no GitHub",
           docsHref: "https://carneirofc.github.io/archiver-viewer-next/",
           docsLabel: "Documentação",
+          screenshot: {
+            name: "archiver-viewer",
+            alt: "Quatro sinais ao longo de uma hora, cada unidade em sua própria faixa do gráfico, acima de uma tabela com os últimos valores",
+          },
+        },
+        {
+          name: "UnitDeck",
+          description:
+            "Um app para KDE Plasma para ver, entender e controlar serviços do systemd. O painel mostra o que falhou e o que é seu, cada serviço tem o log ao vivo e o arquivo de unidade a um clique, e ele pergunta antes de parar algo que é do sistema.",
+          href: "https://github.com/carneirofc/unitdeck",
+          linkLabel: "Código no GitHub",
+          screenshot: {
+            name: "unitdeck",
+            alt: "O painel do UnitDeck: contagem de serviços, um serviço com falha e cartões dos fixados",
+          },
+        },
+        {
+          name: "Qt Task Manager",
+          description:
+            "Um gerenciador de tarefas melhor para Windows, que prototipei porque o do sistema não tinha o que eu precisava: ver qual processo ocupa uma porta e com quem ele fala, um filtro que vale para todas as colunas e encerrar vários processos de uma vez. Também procura ameaças, espaço em disco, sobras de aplicativos e atalhos quebrados, sempre somente leitura.",
+          href: "https://github.com/carneirofc/qttaskmanager",
+          linkLabel: "Código no GitHub",
+          docsHref: "https://carneirofc.github.io/qttaskmanager/",
+          docsLabel: "Documentação",
+          screenshot: {
+            name: "qt-task-manager",
+            alt: "A lista de processos, com as conexões de rede do processo selecionado logo abaixo",
+          },
+        },
+        {
+          name: "linux-diagnostics",
+          description:
+            "Um comando junta os dados de diagnóstico de um Linux (kernel, drivers, rede, serviços, discos) numa pasta que uma pessoa ou um LLM consegue ler. Gera um resumo de triagem com referências arquivo:linha e pode mascarar MACs, IPs públicos e números de série. Só usa a biblioteca padrão do Python.",
+          href: "https://github.com/carneirofc/linux-diagnostics",
+          linkLabel: "Código no GitHub",
+          screenshot: {
+            name: "linux-diagnostics",
+            alt: "Um resumo de triagem no terminal, com cada achado apontando para um arquivo e uma linha",
+          },
         },
         {
           name: "ComfyHelper",
@@ -392,6 +501,39 @@ const dictionaryData: Record<Locale, Dictionary> = {
           linkLabel: "Código no GitHub",
           docsHref: "https://carneirofc.github.io/deedlit.dev.ui/",
           docsLabel: "Documentação",
+          screenshot: {
+            name: "comfyhelper",
+            alt: "A biblioteca do ComfyHelper: uma grade de paisagens e padrões de exemplo ao lado dos filtros",
+          },
+        },
+        {
+          name: "MAGI",
+          description:
+            "O núcleo reutilizável de um assistente pessoal de IA. Um único agente atende Discord, Telegram, uma API HTTP e um app desktop, com modelos locais por padrão. A memória fica em arquivos que dá para ler e editar, os comandos rodam em contêineres descartáveis e os arriscados esperam aprovação.",
+          href: "https://github.com/carneirofc/magi-ai-assistant",
+          linkLabel: "Código no GitHub",
+          screenshot: {
+            name: "magi",
+            alt: "O painel de administração do MAGI, com o total de usuários, fatos e documentos",
+          },
+        },
+        {
+          name: "Claude Sessions para o Hermes",
+          description:
+            "Um painel do Hermes Desktop que mostra as sessões do Claude Code abertas em uma máquina Linux como um elenco de personagens. Cada rosto acompanha o que a sessão está fazendo. Dá para ler, mandar mensagens, pausar e retomar.",
+          href: "https://github.com/carneirofc/hermes-claude-sessions",
+          linkLabel: "Código no GitHub",
+          screenshot: {
+            name: "claude-sessions",
+            alt: "Uma grade de personagens, cada um uma sessão do Claude Code com seu estado e atividade atual",
+          },
+        },
+        {
+          name: "Estudo de segurança do EPICS Base",
+          description:
+            "Meu trabalho de conclusão na UFJF: analisadores estáticos encontram vulnerabilidades conhecidas no EPICS Base, o software de controle de muitos aceleradores de partículas? Sete ferramentas rodam em uma versão com quatro CVEs publicadas e na que as corrige, e cada passo pode ser repetido.",
+          href: "https://github.com/carneirofc/epics-base-vulnerability-detection-study",
+          linkLabel: "Código no GitHub",
         },
         {
           name: "@carneirofc/ui",
@@ -417,22 +559,17 @@ const dictionaryData: Record<Locale, Dictionary> = {
           linkLabel: "Código no GitHub",
         },
         {
-          name: "Qt Task Manager",
-          description:
-            "Um gerenciador de tarefas para Windows, escrito em PySide6. Mostra processos e conexões ao vivo e tem scanners somente leitura para limpeza de disco, registro e sinais de ameaça. Um servidor MCP opcional deixa uma IA ler as métricas da máquina.",
-          href: "https://github.com/carneirofc/qttaskmanager",
-          linkLabel: "Código no GitHub",
-          docsHref: "https://carneirofc.github.io/qttaskmanager/",
-          docsLabel: "Documentação",
-        },
-        {
           name: "devops-utils",
           description:
-            "Uma caixa de ferramentas em Python para as tarefas de DevOps que eu vivia repetindo: mascarar Secrets em manifestos Kubernetes e cuidar de work items, builds e pull requests do Azure DevOps. O núcleo não tem dependências; em cima dele há CLI, TUI, interface Qt, servidor MCP e plugin do Claude Code. Está no PyPI.",
+            "Uma caixa de ferramentas em Python para as tarefas de DevOps que eu vivia repetindo: mascarar Secrets em manifestos Kubernetes e cuidar de work items, builds e pull requests do Azure DevOps. Ele diz por que um build falhou em poucas linhas, com as credenciais mascaradas. O núcleo não tem dependências; em cima dele há CLI, servidor MCP e plugin do Claude Code. Está no PyPI.",
           href: "https://github.com/carneirofc/devops-utils",
           linkLabel: "Código no GitHub",
           docsHref: "https://carneirofc.github.io/devops-utils/",
           docsLabel: "Documentação",
+          screenshot: {
+            name: "devops-utils",
+            alt: "Um manifesto Kubernetes antes e depois de mascarar os Secrets",
+          },
         },
         {
           name: "Local LLM Translate",
@@ -458,13 +595,6 @@ const dictionaryData: Record<Locale, Dictionary> = {
           linkLabel: "Código no GitHub",
           docsHref: "https://carneirofc.github.io/saveroom/",
           docsLabel: "Documentação",
-        },
-        {
-          name: "linux-diagnostics",
-          description:
-            "Um comando junta os dados de diagnóstico de um Linux (kernel, drivers, rede, serviços, discos) numa pasta que uma pessoa ou um LLM consegue ler. Gera um resumo de triagem com referências arquivo:linha e pode mascarar MACs, IPs públicos e números de série. Só usa a biblioteca padrão do Python.",
-          href: "https://github.com/carneirofc/linux-diagnostics",
-          linkLabel: "Código no GitHub",
         },
         {
           name: "Template Next.js para LLMs",

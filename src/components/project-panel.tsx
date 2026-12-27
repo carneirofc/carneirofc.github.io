@@ -2,6 +2,7 @@ import { LuArrowUpRight, LuBookOpen } from "react-icons/lu";
 import { Panel } from "@/components/panel";
 import { Plate } from "@/components/plate";
 import { RepoStats } from "@/components/repo-stats";
+import { Screenshot } from "@/components/screenshot";
 import { ART } from "@/lib/art";
 import { repoFromHref } from "@/lib/github";
 import { getDictionary, type Locale, type ProjectEntry } from "@/lib/i18n";
@@ -58,6 +59,7 @@ export function FeaturedProjects({
             <p>{project.description}</p>
             <ProjectLinks project={project} locale={locale} />
           </article>
+          <Screenshot of={project} />
         </Panel>
       ))}
     </div>

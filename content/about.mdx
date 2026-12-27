@@ -1,11 +1,11 @@
 ---
 title: About
 name: Cláudio Ferreira Carneiro
-role: DevSecOps / Platform Engineer · Full-Stack & Backend Developer
+role: DevSecOps / Platform Engineer · AI Developer · Open Source Contributor
 headline: >-
-  DevSecOps & Platform Engineer working the full delivery chain — from low-level
-  control systems and backend services to internal developer platforms, CI/CD
-  pipelines, and the corporate automation that ships software at scale.
+  DevSecOps & Platform Engineer, AI developer and open source contributor. I
+  build internal developer platforms and secure CI/CD at work, and maintain open
+  source tools for DevOps, AI assistants and scientific control systems.
 location: Brazil
 email: claudiofcarneiro@hotmail.com
 links:
@@ -29,10 +29,36 @@ skills:
       "EPICS Control System",
     ]
   devsecops:
-    [Azure DevOps, GitHub Actions, JFrog Artifactory, JFrog Xray, SonarQube, SAST, DAST, SCA]
+    [
+      Azure DevOps,
+      GitHub Actions,
+      JFrog Artifactory,
+      JFrog Xray,
+      SonarQube,
+      CodeQL,
+      Trivy,
+      gitleaks,
+      zizmor,
+      SAST,
+      DAST,
+      SCA,
+    ]
   cloud: [Azure, AWS, "Google Cloud", Databricks]
   data_ai:
-    [MLOps, DataOps, Airflow, Databricks, "Azure Data Factory", "Confluent Kafka", Qdrant, MCP]
+    [
+      LLM agents,
+      MCP,
+      RAG,
+      Qdrant,
+      Agno,
+      "llama.cpp",
+      MLOps,
+      DataOps,
+      Airflow,
+      Databricks,
+      "Azure Data Factory",
+      "Confluent Kafka",
+    ]
 ---
 
 ## Hi, I'm Cláudio
@@ -44,6 +70,11 @@ automation (IDP, Ansible, Terraform) that get software shipped. I'm just as
 comfortable writing product code as I am building the paved roads and
 infrastructure that let other developers move faster.
 
+Much of my work is in the open. I maintain the
+[EPICS Archiver Viewer](https://github.com/carneirofc/archiver-viewer-next) that
+began at the Sirius accelerator, publish DevOps and AI tools, and keep hardened
+forks of the software I host myself.
+
 My path is a wide one. I started out writing real-time control software for a
 particle accelerator, grew into enterprise DevSecOps and platform
 engineering across an environment of **1200+ CI/CD pipelines**, and today I
@@ -52,6 +83,33 @@ run on. I bring deep, hands-on experience with Databricks, Azure, AWS, and
 OpenShift, and application development in Go, .NET, Python, C, and C++.
 
 ## What I do
+
+### Open Source
+
+- **235+ merged pull requests** in public repositories outside my own account,
+  most of them control-system software and automation from my years at LNLS.
+- **[Archiver Viewer](https://github.com/carneirofc/archiver-viewer-next)**: I have
+  the most commits in the original at LNLS, and I now maintain its
+  continuation, with new features, documentation and browser tests.
+- **[devops-utils](https://github.com/carneirofc/devops-utils)**: a toolbox on PyPI
+  for Azure DevOps and Kubernetes manifests, usable from the command line, by
+  an AI agent through MCP, or as a Claude Code plugin.
+- Forks that go their own way: [Saveroom](https://github.com/carneirofc/saveroom),
+  [BookOrbit](https://github.com/carneirofc/bookorbit) and
+  [Seanime](https://github.com/carneirofc/seanime), with features such as OpenID
+  Connect login, resumable uploads and a local manga library.
+
+### Open Source Security
+
+- I harden what I publish: BookOrbit treats every book file as untrusted,
+  Saveroom's CI blocks builds with serious vulnerabilities that have a fix, and
+  devops-utils refuses any Azure DevOps write that was not approved for that exact
+  change.
+- Code, dependency and workflow scans in CI, with tools such as CodeQL, Trivy
+  and zizmor.
+- **[Research on EPICS Base](https://github.com/carneirofc/epics-base-vulnerability-detection-study)**:
+  my specialization capstone at UFJF tests whether seven static analyzers can
+  find four known, already fixed vulnerabilities in the control system's network code.
 
 ### Platform Engineering & Developer Experience
 
@@ -94,8 +152,15 @@ OpenShift, and application development in Go, .NET, Python, C, and C++.
 ### Data & AI Engineering
 
 - Data lakehouse pipelines with Apache Airflow and Databricks.
-- Emerging AI/LLM work: Model Context Protocol (MCP) servers, vector
-  databases (Qdrant), and AI assistant applications.
+- **[MAGI](https://github.com/carneirofc/magi-ai-assistant)**: my open source core
+  for personal AI assistants. One agent serves Discord, Telegram and an HTTP
+  API, runs on local models by default, and asks before a risky command.
+- MCP servers that give agents safe access to DevOps tools and system metrics,
+  plus retrieval over documents and images with vector search (Qdrant).
+- Tools for working with coding agents: a
+  [desktop pane for Claude Code sessions](https://github.com/carneirofc/hermes-claude-sessions)
+  and a [Next.js template](https://github.com/carneirofc/a-simple-nextjs-for-llm-template)
+  with rules and checks for them.
 
 ## Where I've been
 
@@ -130,7 +195,7 @@ RHBK identity platform.
 
 Building products in Go and TypeScript,
 self-hosting on OpenShift/Kubernetes, and working hands-on with MCP, vector
-search, and LLM-assisted development.
+search, and LLM-assisted development. Most of it is open source.
 
 </Chapter>
 

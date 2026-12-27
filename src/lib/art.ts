@@ -120,11 +120,11 @@ export const ART = z
     next: { about: "about", blog: "nextblog", contact: "nextcontact" },
     projects: {
       "deedlit.dev": "deedlit",
+      "Archiver Viewer": "sirius",
       "BookOrbit (fork)": "bookorbit",
       "Saveroom (Baserow fork)": "saveroom",
       "devops-utils": "devops",
       Seanime: "seanime",
-      "linux-diagnostics": "linux",
     },
     career: "career",
     chapters: { sirius: "sirius", energisa: "energisa", current: "current" },

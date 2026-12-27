@@ -1,6 +1,7 @@
 import { NextPage } from "@/components/next-page";
 import { Opener } from "@/components/opener";
 import { FeaturedProjects, ProjectLinks } from "@/components/project-panel";
+import { Screenshot } from "@/components/screenshot";
 import { ART } from "@/lib/art";
 import { getDictionary, type Locale } from "@/lib/i18n";
 
@@ -26,6 +27,7 @@ export function ProjectsPage({ locale }: { locale: Locale }) {
               <h3>{project.name}</h3>
               <p>{project.description}</p>
               <ProjectLinks project={project} locale={locale} />
+              <Screenshot of={project} />
             </li>
           ))}
         </ul>
