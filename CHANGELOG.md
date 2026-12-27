@@ -66,6 +66,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Archiver Viewer on the projects page (en and pt-br): the EPICS Archiver viewer
+  that began at CNPEM/LNLS, with links to its source and its docs on GitHub Pages.
 - A place can hold two pictures that take turns: one panel at a time, about every nine
   seconds. A button by the edition picker pauses it and is remembered; nothing changes
   by itself under reduced motion or Save-Data (ADR 0021).

@@ -169,6 +169,15 @@ const dictionaryData: Record<Locale, Dictionary> = {
           linkLabel: "Source on GitHub",
         },
         {
+          name: "Archiver Viewer",
+          description:
+            "A web page to search, plot and export the data in an EPICS Archiver Appliance. It began at CNPEM/LNLS for the Sirius accelerator, where it is in daily use, and I now continue it in my own repository. Links shared from older versions still open the same view. Written in React and TypeScript, with browser tests in CI.",
+          href: "https://github.com/carneirofc/archiver-viewer-next",
+          linkLabel: "Source on GitHub",
+          docsHref: "https://carneirofc.github.io/archiver-viewer-next/",
+          docsLabel: "Docs",
+        },
+        {
           name: "ComfyHelper",
           description:
             "A self-hosted library for the images I generate with ComfyUI and Automatic1111. It reads the prompt, settings and models stored in each file, so I can filter by them or search for similar images. The backend is a set of FastAPI services behind one gateway.",
@@ -365,6 +374,15 @@ const dictionaryData: Record<Locale, Dictionary> = {
             "Meu portal, e a base de tudo o que eu mesmo hospedo. Depois de um único login, ele mostra um cartão para cada serviço do meu cluster Kubernetes e se está no ar. Só entra quem está na lista, as tentativas de login têm limite e toda página depois dele exige sessão. Feito com Next.js e com a minha própria biblioteca de componentes.",
           href: "https://github.com/carneirofc/deedlit.dev.portal",
           linkLabel: "Código no GitHub",
+        },
+        {
+          name: "Archiver Viewer",
+          description:
+            "Uma página web para buscar, plotar e exportar os dados de um EPICS Archiver Appliance. Nasceu no CNPEM/LNLS para o acelerador Sirius, onde é usada todo dia, e agora eu continuo o projeto no meu próprio repositório. Links compartilhados de versões antigas ainda abrem a mesma visualização. Feito em React e TypeScript, com testes de navegador na CI.",
+          href: "https://github.com/carneirofc/archiver-viewer-next",
+          linkLabel: "Código no GitHub",
+          docsHref: "https://carneirofc.github.io/archiver-viewer-next/",
+          docsLabel: "Documentação",
         },
         {
           name: "ComfyHelper",
