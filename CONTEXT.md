@@ -98,6 +98,10 @@ These are enforced by tooling, not by discipline. Breaking one fails the build.
   (`src/lib/pictures.ts`, ADRs 0021, 0024). The first is in the HTML; the second is
   added by script and loads as its panel comes near, or on demand with Save-Data. It
   never takes over by itself under reduced motion, Save-Data or the visitor's pause.
+- **Screenshots show invented data.** A project's screenshot (`src/lib/screenshots.ts`) is
+  taken from mock data in its own repository, never from a real machine or account. Unlike
+  the plates it may be scaled. Each has a full picture, 1600px wide at most, and an 840x525
+  thumbnail in `public/screenshots/` (ADR 0025).
 - **Depth layers lie over a still picture.** Home's hero loads its layers after
   the plate, from the boxes in `src/lib/depth-art.ts`, and the plate alone must
   always be enough. New hero art needs new layers or no `<Depth>` (ADR 0019).

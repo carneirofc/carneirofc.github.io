@@ -66,8 +66,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Archiver Viewer on the projects page (en and pt-br): the EPICS Archiver viewer
-  that began at CNPEM/LNLS, with links to its source and its docs on GitHub Pages.
+- Archiver Viewer among the featured projects, second after deedlit.dev and on Home
+  too (en and pt-br): the EPICS Archiver viewer that began at CNPEM/LNLS, with links
+  to its source and its docs on GitHub Pages. linux-diagnostics moves to the list below.
+- Screenshots of the projects with an interface, all with invented data: an inset on the
+  featured cards, and beside the text in the list below. Each opens in full (ADR 0025).
+- MAGI, UnitDeck, Claude Sessions for Hermes and the EPICS Base security study on the
+  projects page (en and pt-br).
+- About has sections on open source and open source security, and says more about the
+  AI work. Home's introduction mentions them.
 - A place can hold two pictures that take turns: one panel at a time, about every nine
   seconds. A button by the edition picker pauses it and is remembered; nothing changes
   by itself under reduced motion or Save-Data (ADR 0021).
@@ -137,6 +144,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   needs its own gate. It also covers `content/about*.mdx`.
 - `CONTEXT.md` and `docs/adr/`, replacing `PLAN.md` — see Changed/Removed.
 - The README starts with badges.
+- The README shows the site in its three editions.
 
 ### Changed
 

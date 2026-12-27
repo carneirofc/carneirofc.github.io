@@ -712,6 +712,7 @@
     gap: var(--gutter);
   }
   .project-panel {
+    --art-height: 300px;
     display: flex;
     flex-direction: column;
     padding: 0 var(--frame) var(--frame);
@@ -747,10 +748,10 @@
       grid-template-columns: repeat(12, 1fr);
     }
     .project-panel {
-      padding-top: 300px;
+      padding-top: var(--art-height);
     }
     .project-panel .plate {
-      height: 300px;
+      height: var(--art-height);
     }
     .project-panel:nth-child(3n + 1) {
       grid-column: 1 / -1;
@@ -825,10 +826,11 @@
   }
   @media (max-width: 719px) {
     .project-panel {
-      padding-top: 270px;
+      --art-height: 270px;
+      padding-top: var(--art-height);
     }
     .project-panel .plate {
-      height: 270px;
+      height: var(--art-height);
     }
     .project-panel:nth-child(odd) {
       --tr-y: 22px;
@@ -922,6 +924,61 @@
     }
     .project-index .project-links {
       align-content: start;
+    }
+    .project-index > li:has(> .screenshot) {
+      grid-template-columns: 24rem minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      padding-block: 1.5rem;
+    }
+    .project-index > li:has(> .screenshot) > :not(.screenshot) {
+      grid-column: 2;
+    }
+    .project-index .screenshot {
+      grid-area: 1 / 1 / span 3;
+    }
+  }
+
+  .screenshot {
+    display: block;
+    align-self: start;
+    border: var(--frame) solid var(--rule);
+    background: var(--face);
+  }
+  .screenshot a {
+    display: block;
+  }
+  .screenshot img {
+    width: 100%;
+    height: auto;
+  }
+  .screenshot:is(:hover, :focus-within) {
+    border-color: var(--pink);
+  }
+  .project-index .screenshot {
+    max-width: 26rem;
+  }
+  .project-panel > .screenshot {
+    --width: 252px;
+    --height: 161px;
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--art-height) - var(--height) - 1rem);
+    left: 1.25rem;
+    width: var(--width);
+  }
+  .project-panel:not(:has([data-pictures])) > .screenshot {
+    left: auto;
+    right: 2.25rem;
+  }
+  @media screen and (min-width: 920px) {
+    .project-panel:nth-child(3n + 1) > .screenshot {
+      top: auto;
+      right: auto;
+      bottom: 1.25rem;
+      left: 1.25rem;
+    }
+    .project-panel:nth-child(6n + 4) > .screenshot {
+      left: calc(100% - var(--art) + var(--s) + 1rem);
     }
   }
 
@@ -1527,7 +1584,7 @@
   .library-art,
   .contact-art,
   .career-art,
-  .project-panel > .panel-art,
+  .project-panel > :is(.panel-art, .screenshot),
   .chapter .panel-art {
     display: none;
   }
