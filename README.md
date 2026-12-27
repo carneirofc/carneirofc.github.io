@@ -12,6 +12,15 @@ Personal landing page + blog for **Cláudio Carneiro**, served at
 Next.js static export (`output: "export"`) + [Velite](https://velite.js.org)
 MDX content, deployed to GitHub Pages via GitHub Actions.
 
+![The home page in the Night edition: a horned elf knight breaks out of her panel, above panels with the introduction, a castle and the latest posts](docs/screenshots/home-night.webp)
+
+It reads like a comic: art in slanted panels, and three editions to choose from in the header. It is in English and
+Brazilian Portuguese, and works as plain static files.
+
+| Print                                                                         | Comic                                                                         | Projects                                                                              |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ![The same home page as black ink on white](docs/screenshots/home-print.webp) | ![The same home page in flat comic colours](docs/screenshots/home-comic.webp) | ![Featured projects, with screenshots over their art](docs/screenshots/projects.webp) |
+
 This README is the how-to. See [`CONTEXT.md`](./CONTEXT.md) for what the system
 is and the invariants it keeps, and [`docs/adr/`](./docs/adr/) for why each
 piece was chosen.

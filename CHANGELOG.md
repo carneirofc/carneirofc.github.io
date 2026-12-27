@@ -144,6 +144,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   needs its own gate. It also covers `content/about*.mdx`.
 - `CONTEXT.md` and `docs/adr/`, replacing `PLAN.md` — see Changed/Removed.
 - The README starts with badges.
+- The README shows the site in its three editions.
 
 ### Changed
 
