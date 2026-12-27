@@ -1,5 +1,11 @@
 # carneirofc.github.io
 
+[![Deploy](https://github.com/carneirofc/carneirofc.github.io/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/carneirofc/carneirofc.github.io/actions/workflows/deploy.yml)
+[![CodeQL](https://github.com/carneirofc/carneirofc.github.io/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/carneirofc/carneirofc.github.io/actions/workflows/codeql.yml)
+[![site: carneirofc.github.io](https://img.shields.io/badge/site-carneirofc.github.io-222222?logo=githubpages&logoColor=white)](https://carneirofc.github.io/)
+[![blog: read](https://img.shields.io/badge/blog-read-222222?logo=githubpages&logoColor=white)](https://carneirofc.github.io/blog/)
+![Next.js 16](https://img.shields.io/badge/Next.js%2016-000000?logo=nextdotjs&logoColor=white)
+
 Personal landing page + blog for **Cláudio Carneiro**, served at
 [https://carneirofc.github.io/](https://carneirofc.github.io/).
 
